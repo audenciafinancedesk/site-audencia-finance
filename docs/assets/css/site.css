@@ -572,3 +572,9 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .personnes.cinq { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 20px; }
 @media (max-width: 960px) { .personnes.cinq { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .personnes.cinq { grid-template-columns: 1fr 1fr; } }
+.partage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--filet); font-size: 14px; }
+.partage span { font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--encre-2); }
+.partage a { color: var(--marine-vif); }
+.retour-liste { display: inline-block; margin-bottom: 28px; font-size: 14px; color: var(--encre-2); text-decoration: none; }
+.retour-liste:hover { color: var(--marine-vif); }
+.avertissement { margin-top: 32px; padding: 14px 18px; background: var(--ivoire); }

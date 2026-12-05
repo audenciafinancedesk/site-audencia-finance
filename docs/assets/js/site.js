@@ -121,26 +121,39 @@
   }
   async function listeActualites(el) {
     const db = base(); if (!db) return erreurChargement(el);
-    const limite = Number(el.dataset.limite) || 60;
-    const puces = el.dataset.filtres !== undefined;
+    const limite = Number(el.dataset.limite) || 200;
+    const filtres = el.dataset.filtres !== undefined;
     const params = new URLSearchParams(location.search);
-    let categorie = params.get("categorie") || "";
+    let categorie = params.get("categorie") || "", annee = "", texte = "";
     const { data, error } = await db.from("actualites").select("slug,titre,chapo,categorie,image_url,publie_le")
       .eq("publie", true).order("publie_le", { ascending: false }).limit(limite);
     if (error) return erreurChargement(el);
     const toutes = data || [];
     const cats = ["Vie de l'association", "Analyse de marché", "Corporate finance", "Interview", "Publication"];
+    const annees = [...new Set(toutes.map((a) => fmt({ year: "numeric" }).format(new Date(a.publie_le))))];
+    // Barre de filtres dessinée une fois (catégories, recherche, année), puis seuls les résultats changent
+    el.innerHTML = (filtres ? `<div class="puces" role="group" aria-label="Filtrer par catégorie">
+        <button class="puce" type="button" data-cat="">Toutes</button>
+        ${cats.map((c) => `<button class="puce" type="button" data-cat="${echapper(c)}">${echapper(c)}</button>`).join("")}
+      </div>
+      <form class="filtres" role="search" aria-label="Rechercher une publication">
+        <label>Rechercher<input type="search" name="texte" placeholder="Titre, sujet…"></label>
+        <label>Année<select name="annee"><option value="">Toutes</option>${annees.map((x) => `<option>${x}</option>`).join("")}</select></label>
+      </form>
+      <p class="note" data-compte aria-live="polite"></p>` : "") + `<div data-resultats></div>`;
+    const zone = el.querySelector("[data-resultats]");
     function dessiner() {
-      const liste = categorie ? toutes.filter((a) => a.categorie === categorie) : toutes;
-      const barre = puces ? `<div class="puces" role="group" aria-label="Filtrer par catégorie">
-        <button class="puce" type="button" data-cat="" aria-pressed="${!categorie}">Toutes</button>
-        ${cats.map((c) => `<button class="puce" type="button" data-cat="${echapper(c)}" aria-pressed="${c === categorie}">${echapper(c)}</button>`).join("")}
-      </div>` : "";
-      const corps = liste.length
+      el.querySelectorAll(".puce").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === categorie)));
+      const t = texte.toLowerCase();
+      const liste = toutes.filter((a) => (!categorie || a.categorie === categorie)
+        && (!annee || fmt({ year: "numeric" }).format(new Date(a.publie_le)) === annee)
+        && (!t || `${a.titre} ${a.chapo || ""}`.toLowerCase().includes(t)));
+      const compte = el.querySelector("[data-compte]");
+      if (compte) compte.textContent = toutes.length ? `${liste.length} publication${liste.length > 1 ? "s" : ""}` : "";
+      zone.innerHTML = liste.length
         ? `<div class="cartes" style="--n:${Number(el.dataset.colonnes) || 3}">${liste.map(carteActu).join("")}</div>`
-        : `<div class="vide">${categorie ? "Aucune publication dans cette catégorie pour le moment." : "Les premières analyses et actualités de l'association arrivent très bientôt."}</div>`;
-      el.innerHTML = barre + corps;
-      reveler(el);
+        : `<div class="vide">${toutes.length ? "Aucune publication ne correspond à ces critères pour le moment." : "Les premières analyses et actualités de l'association arrivent très bientôt."}</div>`;
+      reveler(zone);
     }
     el.addEventListener("click", (e) => {
       const b = e.target.closest(".puce"); if (!b) return;
@@ -150,6 +163,9 @@
       history.replaceState(null, "", url);
       dessiner();
     });
+    const form = el.querySelector("form.filtres");
+    form?.addEventListener("input", () => { texte = form.texte.value.trim(); annee = form.annee.value; dessiner(); });
+    form?.addEventListener("submit", (e) => e.preventDefault());
     dessiner();
   }
 
@@ -165,17 +181,42 @@
     const courant = document.querySelector('.fil [aria-current]');
     if (courant) courant.textContent = data.titre;
     const image = sur(data.image_url);
+    const mots = `${data.chapo || ""} ${data.contenu || ""}`.split(/\s+/).filter(Boolean).length;
+    const lecture = Math.max(1, Math.round(mots / 220));
+    const adresse = encodeURIComponent(location.href), titreUrl = encodeURIComponent(data.titre);
+    const partage = `<div class="partage"><span>Partager</span>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=${adresse}" rel="noopener" target="_blank">LinkedIn</a>
+      <a href="https://x.com/intent/post?url=${adresse}&amp;text=${titreUrl}" rel="noopener" target="_blank">X</a>
+      <button type="button" class="lien" data-copier>Copier le lien</button></div>`;
     el.innerHTML = `<header class="article-entete"><div class="conteneur etroit">
+        <a class="retour-liste" href="actualites.html">← Actualités</a>
         <span class="surtitre">${echapper(data.categorie)}</span>
         <h1>${fr(data.titre)}</h1><span class="trait"></span>
-        <p class="meta">${dateLongue(data.publie_le)}${data.auteur ? ` · ${echapper(data.auteur)}` : ""}</p>
+        <p class="meta">${dateLongue(data.publie_le)}${data.auteur ? ` · ${echapper(data.auteur)}` : ""} · ${lecture} min de lecture</p>
       </div></header>
       ${image ? `<div class="conteneur"><div class="article-image"><img src="${image}" alt=""></div></div>` : ""}
       <div class="conteneur etroit article-corps">
         ${data.chapo ? `<p class="chapeau">${fr(data.chapo)}</p>` : ""}
         ${paragraphes(data.contenu)}
-        <p style="margin-top:56px"><a class="lien-fleche" href="actualites.html">Toutes les actualités</a></p>
-      </div>`;
+        ${data.categorie === "Analyse de marché" ? `<p class="note avertissement">Analyse rédigée par des étudiants à des fins pédagogiques : elle ne constitue ni un conseil en investissement ni une recommandation.</p>` : ""}
+        ${partage}
+      </div>
+      <section class="section fond-ivoire" data-lies hidden><div class="conteneur">
+        <div class="entete-section"><div><span class="surtitre">À découvrir</span><h2 class="titre-section">Sur le même sujet</h2><span class="trait"></span></div>
+        <a class="lien-fleche" href="actualites.html">Toutes les actualités</a></div>
+        <div class="cartes" style="--n:3" data-lies-liste></div></div></section>`;
+    el.querySelector("[data-copier]")?.addEventListener("click", async (e) => {
+      try { await navigator.clipboard.writeText(location.href); e.target.textContent = "Lien copié"; } catch { e.target.textContent = location.href; }
+    });
+    // Articles liés : même catégorie d'abord, puis les plus récents
+    const { data: autres } = await db.from("actualites").select("slug,titre,chapo,categorie,image_url,publie_le")
+      .eq("publie", true).neq("slug", data.slug).order("publie_le", { ascending: false }).limit(12);
+    const lies = [...(autres || []).filter((a) => a.categorie === data.categorie), ...(autres || []).filter((a) => a.categorie !== data.categorie)].slice(0, 3);
+    if (lies.length) {
+      el.querySelector("[data-lies-liste]").innerHTML = lies.map(carteActu).join("");
+      el.querySelector("[data-lies]").hidden = false;
+      reveler(el);
+    }
   }
 
   // ------------------------------------------------------------------ événements
@@ -223,6 +264,16 @@
     if (error) return erreurChargement(el);
     const aujourdhui = new Date().toISOString().slice(0, 10);
     const offres = (data || []).filter((o) => !o.expire_le || o.expire_le >= aujourdhui);
+    // Version courte (page Talents) : les dernières offres, sans filtres
+    if (el.dataset.limite) {
+      const n = Number(el.dataset.limite);
+      el.innerHTML = offres.length ? `<ul class="lignes">${offres.slice(0, n).map((o) => `<li class="ligne">
+          <div><span class="surtitre">${echapper(o.domaine)}</span><h3>${fr(o.titre)}</h3>
+          <div class="meta"><span>${echapper(o.entreprise)}</span><span>${echapper(o.contrat)}</span>${o.ville ? `<span>${echapper(o.ville)}</span>` : ""}</div></div>
+          ${sur(o.lien) ? `<a class="lien-fleche" href="${sur(o.lien)}" rel="noopener" target="_blank">Voir</a>` : ""}</li>`).join("")}</ul>`
+        : `<div class="vide">Aucune offre n'est publiée pour le moment. Les opportunités transmises par nos partenaires seront affichées ici.</div>`;
+      return;
+    }
     const valeurs = (cle) => [...new Set(offres.map((o) => o[cle]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
     const choix = (nom, libelle, cle) => `<label>${libelle}<select data-filtre="${cle}"><option value="">Tous</option>${valeurs(cle).map((v) => `<option>${echapper(v)}</option>`).join("")}</select></label>`;
     el.innerHTML = `<form class="filtres" role="search" aria-label="Filtrer les offres">

@@ -177,7 +177,7 @@ ${meta.nom === "404" ? `<base href="${SITE.url}">` : ""}
 <link rel="preload" href="assets/polices/Jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add("js")</script>
-${meta.noindex ? '<meta name="robots" content="noindex">' : ""}
+${meta.noindex || SITE.indexer === false ? '<meta name="robots" content="noindex, nofollow">' : ""}
 </head>
 <body id="haut" data-page="${meta.nom}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -253,7 +253,9 @@ function main() {
 ${publiques.map((p) => `  <url><loc>${SITE.url}${p.nom === "index" ? "" : p.nom + ".html"}</loc></url>`).join("\n")}
 </urlset>
 `);
-  fs.writeFileSync(path.join(SORTIE, "robots.txt"), `User-agent: *\nDisallow: /admin.html\nSitemap: ${SITE.url}sitemap.xml\n`);
+  // "indexer": false dans site.json : site en ligne mais non référencé (moteurs de recherche écartés)
+  fs.writeFileSync(path.join(SORTIE, "robots.txt"), SITE.indexer === false ? "User-agent: *\nDisallow: /\n"
+    : `User-agent: *\nDisallow: /admin.html\nSitemap: ${SITE.url}sitemap.xml\n`);
   fs.writeFileSync(path.join(SORTIE, ".nojekyll"), "");
 
   console.log(`✓ ${pages.length} pages construites dans docs/`);

@@ -38,6 +38,12 @@ cd docs && python3 -m http.server 8765
 1. Dépôt public, puis **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 2. Dans Supabase, **Authentication → URL Configuration** : mettre l'adresse du site comme *Site URL* et ajouter `…/admin.html` aux *Redirect URLs* (liens de confirmation et de mot de passe oublié).
 
+## Référencement
+
+Le site est en ligne mais **non référencé** tant que `"indexer": false` figure dans `src/site.json` :
+chaque page porte `noindex, nofollow` et `robots.txt` écarte les moteurs de recherche.
+Pour le lancement officiel, passer à `true`, reconstruire et pousser.
+
 ## Administrer
 
 - Ouvrir `admin.html`, créer un compte avec son adresse, confirmer l'adresse, se connecter.

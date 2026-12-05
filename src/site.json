@@ -2,6 +2,7 @@
   "nom": "Audencia Finance",
   "url": "https://audenciafinancedesk.github.io/site-audencia-finance/",
   "description": "Audencia Finance, l'association de finance des étudiants d'Audencia, à Nantes et à Paris : corporate finance, marchés financiers, conférences, partenaires et carrières.",
+  "indexer": false,
   "supabaseUrl": "https://jzetuumhjmqsanqtevnu.supabase.co",
   "supabaseCle": "sb_publishable_aTW1wz4WCs4hyg8xSY090Q_lu8PEvd1",
   "liens": {

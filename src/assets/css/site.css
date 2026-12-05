@@ -485,8 +485,8 @@ a.carte:hover h3 { color: var(--marine-vif); }
 
 /* ---------- photo du mandat et bureau ---------- */
 .photo-mandat { margin: 0; }
-.photo-mandat .cadre { aspect-ratio: 2.4; background: var(--ivoire); overflow: hidden; display: grid; place-items: center; text-align: center; }
-.photo-mandat .cadre img { width: 100%; height: 100%; object-fit: cover; }
+.photo-mandat .cadre { aspect-ratio: 16 / 9; background: var(--ivoire); overflow: hidden; display: grid; place-items: center; text-align: center; }
+.photo-mandat .cadre img { width: 100%; height: 100%; object-fit: cover; object-position: center 65%; }
 .photo-mandat .attente { padding: 32px; color: var(--encre-2); }
 .photo-mandat .attente img { height: 56px; width: auto; margin: 0 auto 18px; opacity: .5; }
 .photo-mandat figcaption { margin-top: 14px; font-size: 14px; color: var(--encre-2); }
@@ -690,3 +690,16 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .article-image:has(> img[src*="encre-libre"]) { background: transparent; }
 .vignette:has(> img[src*="encre-libre"]), .media:has(> img[src*="encre-libre"]) { background: transparent; }
 img[src*="encre-libre"] { object-fit: contain !important; }
+
+/* ---------- frise des mandats : l'équipe d'année en année ---------- */
+.equipe-campus .photo-mandat { margin-bottom: 0; }
+.frise-mandats { margin: 28px 0 48px; }
+.frise-mandats .surtitre { margin-bottom: 14px; }
+.frise-mandats ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; position: relative; border-top: 1px solid var(--filet); }
+.annee-mandat { background: none; border: 0; padding: 22px 48px 0 0; cursor: pointer; text-align: left; position: relative; display: grid; gap: 2px; font: inherit; color: var(--encre-2); }
+.annee-mandat .repere { position: absolute; left: 0; top: -6px; width: 11px; height: 11px; border-radius: 50%; background: var(--blanc); border: 1px solid var(--ardoise); transition: .2s; }
+.annee-mandat strong { font-weight: 300; font-size: 26px; color: var(--marine); line-height: 1.1; }
+.annee-mandat > span:last-child { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.annee-mandat:hover strong { color: var(--marine-vif); }
+.annee-mandat[aria-pressed="true"] .repere { background: var(--marine-vif); border-color: var(--marine-vif); transform: scale(1.25); }
+.annee-mandat[aria-pressed="true"] strong { color: var(--marine-vif); }

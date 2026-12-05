@@ -45,7 +45,7 @@
     },
     mandats: {
       titre: "Photos des mandats", tri: ["libelle", false], colonnes: ["libelle", "campus", "actif"],
-      aide: "Une photo de groupe par campus : l'équipe de Nantes et l'équipe de Paris ont chacune leur mandat « en cours », affiché en tête de leur partie sur la page Le bureau.",
+      aide: "Une photo de groupe par campus : l'équipe de Nantes et l'équipe de Paris ont chacune leur mandat « en cours », affiché en tête de leur partie sur la page Le bureau. Les mandats précédents (non « en cours ») apparaissent dans la frise « D'année en année » sous la photo : gardez-les publiés pour montrer l'évolution de l'équipe.",
       champs: [
         ["libelle", "Mandat (ex. 2026-2027)", "texte", { requis: true }], ["campus", "Campus", "choix", { options: ["Nantes", "Paris"], requis: true }], ["photo_url", "Photo de groupe", "image"], ["legende", "Légende", "texte"],
         ["actif", "Mandat en cours", "case"], ["publie", "Publié sur le site", "case", { defaut: () => true }],

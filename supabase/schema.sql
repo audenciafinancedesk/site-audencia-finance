@@ -306,3 +306,8 @@ alter table public.mandats drop constraint if exists mandats_libelle_key;
 alter table public.mandats add constraint mandats_libelle_campus_key unique (libelle, campus);
 update public.membres set campus = 'Nantes' where campus is null;
 insert into public.mandats (libelle, campus, actif, publie) values ('2026-2027', 'Paris', true, true) on conflict (libelle, campus) do nothing;
+
+-- Mandat précédent de Nantes (photo de groupe 2025-2026, fichier du site) : affiché dans la frise « D'année en année ».
+insert into public.mandats (libelle, campus, photo_url, legende, actif, publie)
+values ('2025-2026', 'Nantes', 'assets/img/mandats/2025-2026-nantes.webp', 'L''équipe du mandat 2025-2026', false, true)
+on conflict (libelle, campus) do nothing;

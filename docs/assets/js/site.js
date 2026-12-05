@@ -30,7 +30,8 @@
   const heure = (d) => fmt({ hour: "2-digit", minute: "2-digit" }).format(new Date(d)).replace(":", " h ").replace(" h 00", " h");
   const paragraphes = (texte) => String(texte || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p>${fr(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const sur = (url) => /^https?:\/\//i.test(String(url || "")) ? echapper(url) : "";
+  // Adresse d'image acceptée : http(s) (stockage Supabase) ou fichier du site (assets/…)
+  const sur = (url) => /^(https?:\/\/|assets\/[\w\-\/.]+$)/i.test(String(url || "")) ? echapper(url) : "";
   const initiales = (m) => `${(m.prenom || "")[0] || ""}${(m.nom || "")[0] || ""}`.toUpperCase();
 
   function message(el, texte, classe) {
@@ -449,9 +450,30 @@
     const libelle = mandat?.libelle || "en cours";
     return `<figure class="photo-mandat">
       <div class="cadre">${photo ? `<img src="${photo}" alt="L'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"} d'Audencia Finance, mandat ${echapper(libelle)}" loading="lazy">`
-        : `<div class="attente"><img src="assets/img/logo-af-marine.png" alt=""><p>La photo de l'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"}, mandat ${echapper(libelle)}, sera publiée très prochainement.</p></div>`}</div>
+        : `<div class="attente"><img src="assets/img/logo-af-marine.png" alt=""><p>La photo de l'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"}, mandat ${echapper(libelle)}, sera publiée très prochainement : le nouveau mandat arrive.</p></div>`}</div>
       ${photo && mandat?.legende ? `<figcaption>${fr(mandat.legende)}</figcaption>` : ""}
     </figure>`;
+  }
+  // Frise des mandats d'un campus : une année par point, la grande photo change au clic (l'équipe d'année en année).
+  function friseMandats(siens, mandat, campus) {
+    const tous = [...siens].sort((a, b) => a.libelle.localeCompare(b.libelle));
+    if (tous.length < 2) return "";
+    return `<div class="frise-mandats" role="group" aria-label="L'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"} d'année en année">
+      <span class="surtitre">D'année en année</span>
+      <ol>${tous.map((m) => `<li><button type="button" class="annee-mandat" data-mandat="${echapper(m.libelle)}" aria-pressed="${m === mandat}">
+        <span class="repere"></span><strong>${echapper(m.libelle)}</strong><span>${m === mandat ? "Mandat en cours" : sur(m.photo_url) ? "Voir l'équipe" : "Photo à venir"}</span>
+      </button></li>`).join("")}</ol>
+    </div>`;
+  }
+  function brancherFrises(el, mandats) {
+    el.querySelectorAll(".equipe-campus").forEach((sec) => {
+      const campus = sec.dataset.campus;
+      sec.querySelectorAll(".annee-mandat").forEach((b) => b.addEventListener("click", () => {
+        const m = mandats.find((x) => (x.campus || "Nantes") === campus && x.libelle === b.dataset.mandat);
+        sec.querySelector(".photo-equipe").innerHTML = photoMandat(m, campus);
+        sec.querySelectorAll(".annee-mandat").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }));
+    });
   }
   function poles(liste, prefixe) {
     const noms = [...new Set(liste.map((m) => m.pole || "Autres"))].sort((a, b) =>
@@ -493,19 +515,20 @@
       const chips = liste.length ? `<nav class="puces" aria-label="Pôles de l'équipe ${c.cle === "Paris" ? "de Paris" : "de Nantes"}">${[...new Set(liste.map((m) => m.pole || "Autres"))]
         .sort((a, b) => (ORDRE_POLES.indexOf(a) + 1 || 99) - (ORDRE_POLES.indexOf(b) + 1 || 99))
         .map((p) => `<a class="puce" href="#${prefixe}-${p === "Bureau" ? "bureau" : "pole-" + ancre(p)}">${echapper(p)}</a>`).join("")}</nav>` : "";
-      return `<section class="equipe-campus" id="${c.id}" data-point="${c.titre}">
+      return `<section class="equipe-campus" id="${c.id}" data-point="${c.titre}" data-campus="${c.cle}">
         <header class="equipe-entete reveler">
           <span class="surtitre">${c.cle}<span class="barre">|</span><span class="precision">${c.lieu}${libelle ? ` · mandat ${echapper(libelle)}` : ""}</span></span>
           <h2 class="titre-section">${c.titre}</h2><span class="trait"></span>
           <p class="chapeau">${fr(c.texte)}</p>
         </header>
-        <div class="reveler">${photoMandat(mandat, c.cle)}</div>
+        <div class="reveler"><div class="photo-equipe" aria-live="polite">${photoMandat(mandat, c.cle)}</div>${friseMandats(siens, mandat, c.cle)}</div>
         ${chips}
         ${liste.length ? poles(liste, prefixe) : `<p class="vide">La composition de l'équipe ${c.cle === "Paris" ? "de Paris" : "de Nantes"} sera publiée très bientôt.</p>`}
       </section>`;
     }).join("");
     const compte = document.querySelector("[data-compte-membres]");
     if (compte) compte.textContent = String(total);
+    brancherFrises(el, mandats || []);
     reveler(el);
     pointsLateraux();
   }

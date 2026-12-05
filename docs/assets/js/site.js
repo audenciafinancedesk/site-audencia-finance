@@ -408,7 +408,10 @@
     const { data, error } = await db.from("partenaires").select("*").eq("publie", true).order("ordre").order("nom");
     if (error) return erreurChargement(el);
     if (!data?.length) return message(el, `Nos partenaires seront présentés ici. Vous souhaitez en faire partie ? <a href="#devenir-partenaire">Devenez partenaire</a>.`);
-    el.innerHTML = `<div class="logos">${data.map((p) => {
+    // Une case « Devenir partenaire » termine la grille ; 3 ou 4 colonnes selon le total, pour éviter les cases vides
+    const total = data.length + 1;
+    const colonnes = total % 4 === 0 ? 4 : total % 3 === 0 ? 3 : 4;
+    el.innerHTML = `<div class="logos" style="--colonnes:${colonnes}">${data.map((p) => {
       const lien = sur(p.site);
       const balise = lien ? `a href="${lien}" rel="noopener" target="_blank"` : "div";
       return `<${balise} class="reveler">
@@ -416,7 +419,11 @@
         <span class="surtitre" style="margin:0">${echapper(p.categorie)}</span>
         ${p.description ? `<p>${fr(p.description)}</p>` : ""}
       </${lien ? "a" : "div"}>`;
-    }).join("")}</div>`;
+    }).join("")}<a class="reveler rejoindre-partenaires" href="#devenir-partenaire">
+        <span class="surtitre" style="margin:0">Votre entreprise</span>
+        <span class="titre-case">Devenir partenaire d'Audencia Finance</span>
+        <span class="lien-fleche">Nous contacter</span>
+      </a></div>`;
     reveler(el);
   }
 

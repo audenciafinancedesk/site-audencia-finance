@@ -323,6 +323,7 @@ where not exists (select 1 from public.cours where filiere = 'Corporate' and num
 insert into public.partenaires (nom, categorie, logo_url, site, ordre, publie)
 select v.* from (values
   ('Deloitte', 'Audit et Transaction Services', 'assets/img/partenaires/deloitte.png', 'https://www.deloitte.com/fr/fr.html', 10, true),
+  ('Eight Advisory', 'Audit et Transaction Services', 'assets/img/partenaires/eight-advisory.png', 'https://www.8advisory.com/fr', 15, true),
   ('Forvis Mazars', 'Audit et Transaction Services', 'assets/img/partenaires/forvis-mazars.png', 'https://www.forvismazars.com/fr/fr', 20, true),
   ('Société Générale', 'Banque', 'assets/img/partenaires/societe-generale.png', 'https://www.societegenerale.com/fr', 30, true),
   ('Training You', 'Entreprise', 'assets/img/partenaires/training-you.png', null, 40, true)

@@ -33,6 +33,14 @@ Le script signale les liens internes et les images introuvables. Pour voir le si
 cd docs && python3 -m http.server 8765
 ```
 
+## Éléments particuliers
+
+- **Vidéo d'accueil** : déposer le fichier dans `src/assets/video/accueil.mp4` (sans piste son, par exemple `ffmpeg -i source.mp4 -an -vf scale=1920:-2 -c:v libx264 -crf 26 -movflags +faststart src/assets/video/accueil.mp4`). Elle tourne en boucle, muette, avec un bouton pause ; sans fichier, la photo du héros s'affiche.
+- **Carte d'implantation** : `src/partiels/implantation.html`, insérée dans une page par `{{inclure:implantation}}`. Le fond `assets/img/monde.svg` vient de Natural Earth (domaine public) ; seuls les points bleus (Nantes, Paris) sont interactifs.
+- **Deux équipes** : chaque mandat et chaque membre a un campus (Nantes ou Paris). La page Le bureau affiche les deux équipes séparément, chacune avec sa photo de mandat (admin, « Photos des mandats »).
+- **Illustrations** : `assets/img/encre-libre/` contient les illustrations à l'encre sans fond de papier ; elles prennent la couleur de la section.
+- **Navigation par points** et **parallaxe** : automatiques (site.js), désactivées si l'utilisateur demande moins d'animations.
+
 ## Publier
 
 1. Dépôt public, puis **Settings → Pages → Deploy from a branch → `main` / `/docs`**.

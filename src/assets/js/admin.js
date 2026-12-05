@@ -33,21 +33,21 @@
       ],
     },
     membres: {
-      titre: "Équipe", tri: ["ordre", true], colonnes: ["prenom", "nom", "poste", "pole"],
+      titre: "Équipe", tri: ["ordre", true], colonnes: ["prenom", "nom", "poste", "pole", "campus"],
       aide: "Pôles reconnus : Bureau, Événements, Démarchage, Communication, Expertise. L'ordre fixe la position (1 en premier). Un poste contenant « Responsable » est affiché en tête de son pôle.",
       champs: [
         ["prenom", "Prénom", "texte", { requis: true }], ["nom", "Nom", "texte", { requis: true }], ["poste", "Poste", "texte", { requis: true }],
         ["pole", "Pôle", "choix", { options: ["Bureau", "Événements", "Démarchage", "Communication", "Expertise"] }],
-        ["filiere", "Filière", "choix", { options: ["", "Corporate", "Market"] }], ["campus", "Campus", "choix", { options: ["", "Nantes", "Paris"] }],
+        ["filiere", "Filière", "choix", { options: ["", "Corporate", "Market"] }], ["campus", "Campus", "choix", { options: ["Nantes", "Paris"], defaut: () => "Nantes" }],
         ["mandat", "Mandat", "texte", { defaut: () => "2026-2027" }], ["ordre", "Ordre", "nombre", { defaut: () => 100 }],
         ["photo_url", "Photo (portrait)", "image"], ["linkedin", "Profil LinkedIn", "url"], ["publie", "Publié sur le site", "case", { defaut: () => true }],
       ],
     },
     mandats: {
-      titre: "Photo du mandat", tri: ["libelle", false], colonnes: ["libelle", "actif"],
-      aide: "La photo de groupe du mandat « actif » est affichée en haut de la page Le bureau.",
+      titre: "Photos des mandats", tri: ["libelle", false], colonnes: ["libelle", "campus", "actif"],
+      aide: "Une photo de groupe par campus : l'équipe de Nantes et l'équipe de Paris ont chacune leur mandat « en cours », affiché en tête de leur partie sur la page Le bureau.",
       champs: [
-        ["libelle", "Mandat (ex. 2026-2027)", "texte", { requis: true }], ["photo_url", "Photo de groupe", "image"], ["legende", "Légende", "texte"],
+        ["libelle", "Mandat (ex. 2026-2027)", "texte", { requis: true }], ["campus", "Campus", "choix", { options: ["Nantes", "Paris"], requis: true }], ["photo_url", "Photo de groupe", "image"], ["legende", "Légende", "texte"],
         ["actif", "Mandat en cours", "case"], ["publie", "Publié sur le site", "case", { defaut: () => true }],
       ],
     },
@@ -325,7 +325,7 @@
       if (error) return avis(traduire(error), true);
       // Un seul mandat « en cours » à la fois
       if (nom === "mandats" && donnees.actif) {
-        await db.from("mandats").update({ actif: false }).neq("libelle", donnees.libelle);
+        await db.from("mandats").update({ actif: false }).eq("campus", donnees.campus).neq("libelle", donnees.libelle);
       }
       avis("Enregistré."); retour();
     });

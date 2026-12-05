@@ -101,16 +101,107 @@
     blocs.forEach((b) => obs.observe(b));
   }
 
+  // ------------------------------------------------------------------ navigation latérale par points
+  // Un point par grande section de la page (titre au survol), le point actif suit le défilement.
+  const SOMBRES = ".heros, .fond-nuit, .fond-marine, .bandeau, .sur-sombre, .pied, .video-accueil";
+  let obsPoints = null;
+  function pointsLateraux() {
+    document.querySelector(".points")?.remove();
+    obsPoints?.disconnect();
+    const main = document.getElementById("contenu");
+    if (!main || document.body.dataset.page === "admin") return;
+    const marques = [...main.querySelectorAll("[data-point]")];
+    const cibles = [];
+    for (const sec of main.querySelectorAll(":scope > section")) {
+      const dedans = marques.filter((m) => sec.contains(m));
+      if (dedans.length) { cibles.push(...dedans); continue; }
+      const titre = sec.dataset.point || sec.querySelector("h1, h2")?.textContent.trim();
+      if (titre) cibles.push(sec);
+    }
+    if (cibles.length < 3) return;
+    const nav = document.createElement("nav");
+    nav.className = "points";
+    nav.setAttribute("aria-label", "Sections de la page");
+    nav.innerHTML = `<ul>${cibles.map((c, i) => {
+      if (!c.id) c.id = `section-${i + 1}`;
+      const titre = c.dataset.point || c.querySelector("h1, h2")?.textContent.trim() || "";
+      return `<li><a href="#${c.id}"><span class="etiquette">${echapper(titre)}</span></a></li>`;
+    }).join("")}</ul>`;
+    document.body.appendChild(nav);
+    const liens = [...nav.querySelectorAll("a")];
+    const activer = (cible) => {
+      liens.forEach((a) => a.toggleAttribute("aria-current", a.hash === `#${cible.id}`));
+      nav.classList.toggle("sur-fond-sombre", !!cible.closest(SOMBRES) || cible.matches(SOMBRES));
+    };
+    obsPoints = new IntersectionObserver((entrees) => entrees.forEach((e) => { if (e.isIntersecting) activer(e.target); }),
+      { rootMargin: "-45% 0px -50% 0px" });
+    cibles.forEach((c) => obsPoints.observe(c));
+    activer(cibles[0]);
+  }
+
+  // ------------------------------------------------------------------ carte d'implantation : seuls les points bleus réagissent
+  function carteReseau() {
+    const lieux = [...document.querySelectorAll(".reseau .lieu")];
+    if (!lieux.length) return;
+    const fermer = (sauf) => lieux.forEach((l) => { if (l === sauf) return;
+      l.querySelector(".point").setAttribute("aria-expanded", "false"); l.querySelector(".fiche").hidden = true; });
+    const ouvrir = (l) => { fermer(l); l.querySelector(".point").setAttribute("aria-expanded", "true"); l.querySelector(".fiche").hidden = false; };
+    const survol = window.matchMedia("(hover: hover)").matches;
+    lieux.forEach((l) => {
+      const b = l.querySelector(".point");
+      b.addEventListener("click", (e) => { e.stopPropagation(); b.getAttribute("aria-expanded") === "true" ? fermer() : ouvrir(l); });
+      if (survol) { l.addEventListener("mouseenter", () => ouvrir(l)); l.addEventListener("mouseleave", () => fermer()); }
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".reseau .lieu")) fermer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+  }
+
+  // ------------------------------------------------------------------ défilement en relief (parallaxe)
+  // data-parallaxe="0.12" : l'élément glisse plus lentement (ou plus vite si négatif) que la page.
+  function parallaxe() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = [...document.querySelectorAll("[data-parallaxe]")];
+    if (!els.length) return;
+    let attente = false;
+    const maj = () => {
+      attente = false;
+      const h = window.innerHeight;
+      for (const el of els) {
+        const r = el.parentElement.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > h + 200) continue;
+        const centre = r.top + r.height / 2 - h / 2;
+        const borne = r.height * 0.11; // jamais plus que la marge de l'image : aucun bord ne se découvre
+        const d = Math.max(-borne, Math.min(borne, -centre * parseFloat(el.dataset.parallaxe)));
+        el.style.transform = `translate3d(0, ${d.toFixed(1)}px, 0)`;
+      }
+    };
+    window.addEventListener("scroll", () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    window.addEventListener("resize", maj);
+    maj();
+  }
+
+  // ------------------------------------------------------------------ vidéo d'accueil (muette, en boucle)
+  function videoAccueil() {
+    const v = document.querySelector(".video-accueil video");
+    if (!v) return;
+    const reduit = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const bouton = document.querySelector(".video-accueil .pause");
+    const maj = () => { if (bouton) { bouton.setAttribute("aria-pressed", String(v.paused)); bouton.setAttribute("aria-label", v.paused ? "Lire la vidéo" : "Mettre la vidéo en pause"); } };
+    if (reduit.matches) v.pause(); else v.play().catch(() => {});
+    bouton?.addEventListener("click", () => { v.paused ? v.play() : v.pause(); });
+    v.addEventListener("play", maj); v.addEventListener("pause", maj); maj();
+  }
+
   // ------------------------------------------------------------------ actualités
   const IMAGES_CATEGORIE = {
-    "Vie de l'association": "assets/img/encre/equipe.webp",
-    "Analyse de marché": "assets/img/encre/marches.webp",
-    "Corporate finance": "assets/img/encre/accord.webp",
-    Interview: "assets/img/encre/entretien.webp",
-    Publication: "assets/img/encre/lecture.webp",
+    "Vie de l'association": "assets/img/encre-libre/equipe.webp",
+    "Analyse de marché": "assets/img/encre-libre/marches.webp",
+    "Corporate finance": "assets/img/encre-libre/accord.webp",
+    Interview: "assets/img/encre-libre/entretien.webp",
+    Publication: "assets/img/encre-libre/lecture.webp",
   };
   function carteActu(a) {
-    const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/encre/lecture.webp";
+    const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/encre-libre/lecture.webp";
     return `<a class="carte actu reveler" href="article.html?slug=${encodeURIComponent(a.slug)}">
       <div class="vignette"><img src="${image}" alt="" loading="lazy"></div>
       <span class="surtitre">${echapper(a.categorie)}</span>
@@ -345,29 +436,27 @@
       ${sur(m.linkedin) ? `<a class="linkedin" href="${sur(m.linkedin)}" rel="noopener" target="_blank">LinkedIn</a>` : ""}
     </article>`;
   }
-  async function bureau(el) {
-    const db = base(); if (!db) return erreurChargement(el);
-    const [{ data: mandats }, { data: membres, error }] = await Promise.all([
-      db.from("mandats").select("*").eq("publie", true).order("libelle", { ascending: false }),
-      db.from("membres").select("*").eq("publie", true).order("ordre").order("nom"),
-    ]);
-    if (error) return erreurChargement(el);
-    const mandat = (mandats || []).find((m) => m.actif) || (mandats || [])[0];
-    const libelle = mandat?.libelle || (membres || [])[0]?.mandat || "";
-    const photoEl = document.querySelector("[data-photo-mandat]");
-    if (photoEl) {
-      const photo = sur(mandat?.photo_url);
-      photoEl.innerHTML = `<figure class="photo-mandat">
-        <div class="cadre">${photo ? `<img src="${photo}" alt="L'équipe d'Audencia Finance, mandat ${echapper(libelle)}">`
-          : `<div class="attente"><img src="assets/img/logo-af-marine.png" alt=""><p>La photo de l'équipe du mandat ${echapper(libelle || "en cours")} sera publiée très prochainement.</p></div>`}</div>
-        ${photo && mandat?.legende ? `<figcaption>${fr(mandat.legende)}</figcaption>` : ""}
-      </figure>`;
-    }
-    const liste = (membres || []).filter((m) => !libelle || !m.mandat || m.mandat === libelle);
-    if (!liste.length) return message(el, "La composition de l'équipe sera publiée très bientôt.");
-    const poles = [...new Set(liste.map((m) => m.pole || "Autres"))].sort((a, b) =>
+  // Deux équipes distinctes : Nantes (Atlantic Campus) et Paris, chacune avec sa photo de mandat et ses pôles.
+  const CAMPUS_EQUIPES = [
+    { cle: "Nantes", id: "equipe-nantes", lieu: "Atlantic Campus", titre: "L'équipe de Nantes",
+      texte: "Le cœur historique de l'association : le bureau, les quatre pôles et les deux filières, Corporate et Market." },
+    { cle: "Paris", id: "equipe-paris", lieu: "Campus de Paris", titre: "L'équipe de Paris",
+      texte: "L'antenne parisienne d'Audencia Finance, au plus près des banques, des fonds et des salles de marché." },
+  ];
+  const ancre = (p) => p.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function photoMandat(mandat, campus) {
+    const photo = sur(mandat?.photo_url);
+    const libelle = mandat?.libelle || "en cours";
+    return `<figure class="photo-mandat">
+      <div class="cadre">${photo ? `<img src="${photo}" alt="L'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"} d'Audencia Finance, mandat ${echapper(libelle)}" loading="lazy">`
+        : `<div class="attente"><img src="assets/img/logo-af-marine.png" alt=""><p>La photo de l'équipe ${campus === "Paris" ? "de Paris" : "de Nantes"}, mandat ${echapper(libelle)}, sera publiée très prochainement.</p></div>`}</div>
+      ${photo && mandat?.legende ? `<figcaption>${fr(mandat.legende)}</figcaption>` : ""}
+    </figure>`;
+  }
+  function poles(liste, prefixe) {
+    const noms = [...new Set(liste.map((m) => m.pole || "Autres"))].sort((a, b) =>
       (ORDRE_POLES.indexOf(a) + 1 || 99) - (ORDRE_POLES.indexOf(b) + 1 || 99));
-    el.innerHTML = poles.map((p) => {
+    return noms.map((p) => {
       const gens = liste.filter((m) => (m.pole || "Autres") === p);
       let corps;
       if (p === "Bureau") {
@@ -378,16 +467,47 @@
         const groupes = ["Market", "Corporate"].map((f) => [f, autres.filter((m) => m.filiere === f)]).filter(([, g]) => g.length);
         const sansFiliere = autres.filter((m) => !m.filiere);
         corps = `${resp.length ? `<div class="personnes compact">${resp.map(personne).join("")}</div>` : ""}
-          ${groupes.map(([f, g]) => `<div class="sous-groupe"><h3 class="etiquette">Filière ${f === "Market" ? "Market" : "Corporate"}</h3><div class="personnes compact">${g.map(personne).join("")}</div></div>`).join("")}
+          ${groupes.map(([f, g]) => `<div class="sous-groupe"><h4 class="etiquette">Filière ${f}</h4><div class="personnes compact">${g.map(personne).join("")}</div></div>`).join("")}
           ${sansFiliere.length ? `<div class="sous-groupe"><div class="personnes compact">${sansFiliere.map(personne).join("")}</div></div>` : ""}`;
       }
       const titre = p === "Bureau" ? "Le bureau" : `Pôle ${p}`;
-      return `<section class="groupe-bureau" id="${p === "Bureau" ? "bureau" : "pole-" + p.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}">
-        <header><h2>${echapper(titre)}</h2>${TEXTE_POLES[p] ? `<p>${fr(TEXTE_POLES[p])}</p>` : ""}</header>${corps}</section>`;
+      return `<section class="groupe-bureau" id="${prefixe}-${p === "Bureau" ? "bureau" : "pole-" + ancre(p)}">
+        <header><h3>${echapper(titre)}</h3>${TEXTE_POLES[p] ? `<p>${fr(TEXTE_POLES[p])}</p>` : ""}</header>${corps}</section>`;
+    }).join("");
+  }
+  async function bureau(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const [{ data: mandats }, { data: membres, error }] = await Promise.all([
+      db.from("mandats").select("*").eq("publie", true).order("libelle", { ascending: false }),
+      db.from("membres").select("*").eq("publie", true).order("ordre").order("nom"),
+    ]);
+    if (error) return erreurChargement(el);
+    let total = 0;
+    el.innerHTML = CAMPUS_EQUIPES.map((c) => {
+      const siens = (mandats || []).filter((m) => (m.campus || "Nantes") === c.cle);
+      const mandat = siens.find((m) => m.actif) || siens[0];
+      const libelle = mandat?.libelle || "";
+      const liste = (membres || []).filter((m) => (m.campus || "Nantes") === c.cle && (!libelle || !m.mandat || m.mandat === libelle));
+      total += liste.length;
+      const prefixe = ancre(c.cle);
+      const chips = liste.length ? `<nav class="puces" aria-label="Pôles de l'équipe ${c.cle === "Paris" ? "de Paris" : "de Nantes"}">${[...new Set(liste.map((m) => m.pole || "Autres"))]
+        .sort((a, b) => (ORDRE_POLES.indexOf(a) + 1 || 99) - (ORDRE_POLES.indexOf(b) + 1 || 99))
+        .map((p) => `<a class="puce" href="#${prefixe}-${p === "Bureau" ? "bureau" : "pole-" + ancre(p)}">${echapper(p)}</a>`).join("")}</nav>` : "";
+      return `<section class="equipe-campus" id="${c.id}" data-point="${c.titre}">
+        <header class="equipe-entete reveler">
+          <span class="surtitre">${c.cle}<span class="barre">|</span><span class="precision">${c.lieu}${libelle ? ` · mandat ${echapper(libelle)}` : ""}</span></span>
+          <h2 class="titre-section">${c.titre}</h2><span class="trait"></span>
+          <p class="chapeau">${fr(c.texte)}</p>
+        </header>
+        <div class="reveler">${photoMandat(mandat, c.cle)}</div>
+        ${chips}
+        ${liste.length ? poles(liste, prefixe) : `<p class="vide">La composition de l'équipe ${c.cle === "Paris" ? "de Paris" : "de Nantes"} sera publiée très bientôt.</p>`}
+      </section>`;
     }).join("");
     const compte = document.querySelector("[data-compte-membres]");
-    if (compte) compte.textContent = String(liste.length);
+    if (compte) compte.textContent = String(total);
     reveler(el);
+    pointsLateraux();
   }
 
   // ------------------------------------------------------------------ cours (couverture et titre seulement)
@@ -524,6 +644,10 @@
     const t = document.querySelector("[data-teasers]");
     if (t) teasers(t).catch(() => {});
     reveler();
+    pointsLateraux();
+    parallaxe();
+    videoAccueil();
+    carteReseau();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

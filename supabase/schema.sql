@@ -298,3 +298,11 @@ revoke execute on function public.invitation_retiree() from public, anon, authen
 drop trigger if exists invitation_retrait on public.invitations_admin;
 create trigger invitation_retrait after delete on public.invitations_admin
   for each row execute function public.invitation_retiree();
+
+-- ------------------------------------------------------------------ Deux équipes : Nantes et Paris
+-- Une photo de groupe et un mandat « en cours » par campus ; chaque membre appartient à un campus.
+alter table public.mandats add column if not exists campus text not null default 'Nantes' check (campus in ('Nantes','Paris'));
+alter table public.mandats drop constraint if exists mandats_libelle_key;
+alter table public.mandats add constraint mandats_libelle_campus_key unique (libelle, campus);
+update public.membres set campus = 'Nantes' where campus is null;
+insert into public.mandats (libelle, campus, actif, publie) values ('2026-2027', 'Paris', true, true) on conflict (libelle, campus) do nothing;

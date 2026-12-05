@@ -75,8 +75,15 @@ function entete(actif) {
 function heros(h, accueil) {
   if (!h) return "";
   const [cat, prec] = String(h.surtitre || "").split("|").map((s) => s.trim());
-  return `<section class="heros${accueil ? " accueil" : ""}">
-  <div class="image"><img src="${h.image}" alt="" fetchpriority="high"></div>
+  // Vidéo d'accueil : muette, en boucle, sans commandes (comme un fond animé). Utilisée seulement si le fichier existe ;
+  // sinon la photo prend le relais. L'image sert d'affiche pendant le chargement.
+  const video = h.video && fs.existsSync(path.join(SRC, h.video));
+  const media = video
+    ? `<video autoplay muted loop playsinline preload="auto" poster="${h.image}" aria-hidden="true"><source src="${h.video}" type="video/mp4"></video>`
+    : `<img src="${h.image}" alt="" fetchpriority="high" data-parallaxe="0.12">`;
+  return `<section class="heros${accueil ? " accueil" : ""}${video ? " video-accueil" : ""}">
+  <div class="image">${media}</div>
+  ${video ? '<button class="pause" type="button" aria-pressed="false" aria-label="Mettre la vidéo en pause"></button>' : ""}
   <div class="conteneur">
     ${h.surtitre ? `<span class="surtitre">${echapper(cat)}${prec ? `<span class="barre">|</span><span class="precision">${echapper(prec)}</span>` : ""}</span>` : ""}
     <h1>${h.titre}</h1>
@@ -116,27 +123,25 @@ function lettre() {
 }
 
 function pied() {
-  const colonnes = NAV.map((n) => `<div><h2>${echapper(n.titre)}</h2><ul>${n.sous.map(([t, l]) => `<li><a href="${l}">${echapper(t)}</a></li>`).join("")}</ul></div>`).join("");
   return `<footer class="pied sur-sombre">
   <div class="conteneur">
     <div class="haut">
       <div class="identite">
-        <img src="assets/img/logo-af-complet-blanc.png" alt="Audencia Finance" width="120" height="120">
-        <address>${SITE.adresse.nantes.join("<br>")}</address>
+        <a class="marque" href="index.html" aria-label="Audencia Finance, accueil"><img src="assets/img/logo-af-blanc.png" alt="" width="52" height="38"><span class="mot"><span>Audencia</span><span>Finance</span></span></a>
+        <address>${SITE.adresse.nantes.join(", ")}<br>${SITE.adresse.paris.join(", ")}</address>
         <div class="reseaux">
           <a href="${SITE.liens.linkedin}" rel="noopener" target="_blank" aria-label="LinkedIn">${ICONES.linkedin}</a>
           <a href="${SITE.liens.instagram}" rel="noopener" target="_blank" aria-label="Instagram">${ICONES.instagram}</a>
         </div>
       </div>
-      <div class="colonnes">${colonnes}</div>
+      <div class="liens-forts"><a href="campus.html">Campus et contact</a><a href="${SITE.liens.desk}">Espace membres</a></div>
     </div>
     <div class="bas">
-      <span>© <span data-annee></span> Audencia Finance, association étudiante d'Audencia</span>
+      <span>© <span data-annee></span> Audencia Finance</span>
       <a href="mentions-legales.html">Mentions légales</a>
       <a href="confidentialite.html">Données personnelles</a>
       <a href="plan-du-site.html">Plan du site</a>
-      <a href="${SITE.liens.desk}">Espace membres</a>
-      <a href="#haut" class="droite haut-de-page">Haut de page ↑</a>
+      <a href="#haut" class="haut-de-page" aria-label="Haut de page">↑</a>
     </div>
   </div>
 </footer>`;
@@ -149,8 +154,19 @@ function typographie(html) {
     bout.replace(/ ([:;!?»])/g, "\u202F$1").replace(/« /g, "«\u202F").replace(/ ([%€])/g, "\u00A0$1")).join("");
 }
 
+// {{inclure:nom}} dans une page insère src/partiels/nom.svg ou nom.html (ex. la carte d'implantation)
+function inclure(html) {
+  return html.replace(/\{\{inclure:([a-z0-9-]+)\}\}/g, (_, nom) => {
+    for (const ext of [".svg", ".html"]) {
+      const f = path.join(SRC, "partiels", nom + ext);
+      if (fs.existsSync(f)) return fs.readFileSync(f, "utf8");
+    }
+    throw new Error(`partiel ${nom} introuvable`);
+  });
+}
+
 function page(meta, corps) {
-  corps = typographie(corps);
+  corps = typographie(inclure(corps));
   const titre = meta.nom === "index" ? `${SITE.nom} | L'association de finance d'Audencia, Nantes et Paris` : `${meta.titre} | ${SITE.nom}`;
   const description = meta.description || SITE.description;
   const image = meta.heros?.image || "assets/img/photos/tours.webp";

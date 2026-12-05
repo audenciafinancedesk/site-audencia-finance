@@ -379,7 +379,9 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--filet); border-left: 1px solid var(--filet); }
 .logos > * { border-right: 1px solid var(--filet); border-bottom: 1px solid var(--filet); padding: 32px 28px; display: grid; gap: 14px; align-content: start; text-decoration: none; color: inherit; min-height: 200px; }
 .logos .logo { height: 64px; display: flex; align-items: center; }
-.logos .logo img { max-height: 64px; max-width: 180px; object-fit: contain; }
+.logos .logo img { max-height: 64px; max-width: min(180px, 100%); object-fit: contain; }
+.logos > * { min-width: 0; }
+@media (max-width: 620px) { .logos > * { padding: 24px 18px; min-height: 170px; } .logos .logo { height: 52px; } .logos .logo img { max-height: 52px; } .logos .surtitre { font-size: 11px; letter-spacing: .14em; } }
 .logos .logo .nom-seul { font-size: 22px; font-weight: 400; color: var(--marine); }
 .logos h3 { font-size: 18px; font-weight: 400; }
 .logos p { font-size: 14px; color: var(--encre-2); margin: 0; }

@@ -1,0 +1,50 @@
+<!-- {"titre": "Nous contacter", "court": "Contact", "rubrique": "campus", "description": "Contacter Audencia Finance : partenariat, adhésion, presse ou question.",
+  "heros": {"image": "assets/img/photos/voilier.webp", "surtitre": "Campus & contact | Nous écrire",
+    "titre": "Nous contacter",
+    "chapeau": "Partenariat, adhésion, presse ou simple question : écrivez-nous, nous vous répondons au plus vite."}} -->
+
+<section class="section">
+  <div class="conteneur deux-colonnes">
+    <div class="reveler">
+      <span class="surtitre">Formulaire</span><h2 class="titre-section">Votre message</h2><span class="trait"></span>
+      <form class="formulaire" data-formulaire="contact" novalidate style="margin-top:40px">
+        <label>Objet
+          <select name="objet" required>
+            <option value="Question">Une question</option>
+            <option value="Partenariat">Un partenariat</option>
+            <option value="Adhésion">Rejoindre l'association</option>
+            <option value="Presse">Presse</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </label>
+        <label>Campus
+          <select name="campus"><option value="">Indifférent</option><option>Nantes</option><option>Paris</option></select>
+        </label>
+        <label>Nom et prénom<input name="nom" type="text" autocomplete="name" required minlength="2" maxlength="120"></label>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label class="plein">Entreprise ou organisation (facultatif)<input name="organisation" type="text" autocomplete="organization" maxlength="160"></label>
+        <label class="plein">Message<textarea name="message" required minlength="10" maxlength="5000"></textarea></label>
+        <div class="pot-de-miel" aria-hidden="true"><label>Site web<input name="site_web" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="plein consentement"><input type="checkbox" name="accord" required> <span>J'accepte qu'Audencia Finance utilise ces informations pour répondre à ma demande. <a href="confidentialite.html">En savoir plus</a></span></label>
+        <div class="plein"><button class="bouton" type="submit">Envoyer</button></div>
+        <p class="retour plein" role="status"></p>
+      </form>
+    </div>
+    <aside class="reveler">
+      <span class="surtitre">Nos adresses</span>
+      <div class="campus-carte" style="margin-top:22px"><div class="contenu">
+        <span class="role">Nantes</span>
+        <address>Audencia, Atlantic Campus<br>8 route de la Jonelière<br>44312 Nantes</address>
+      </div></div>
+      <div class="campus-carte" style="margin-top:22px"><div class="contenu">
+        <span class="role">Paris</span>
+        <address>Audencia, campus de Paris<br>122 boulevard Victor Hugo<br>93400 Saint-Ouen-sur-Seine</address>
+      </div></div>
+      <div class="campus-carte" style="margin-top:22px"><div class="contenu">
+        <span class="role">Réseaux</span>
+        <a class="lien-fleche" href="https://www.linkedin.com/company/audencia-finance/" rel="noopener" target="_blank">LinkedIn</a>
+        <a class="lien-fleche" href="https://www.instagram.com/audencia_finance/" rel="noopener" target="_blank">Instagram</a>
+      </div></div>
+    </aside>
+  </div>
+</section>

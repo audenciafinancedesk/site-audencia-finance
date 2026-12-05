@@ -1,0 +1,478 @@
+/* Site d'Audencia Finance : script commun à toutes les pages.
+   - menu principal (méga-menu au clic, au survol et au clavier), tiroir mobile ;
+   - apparition des blocs au défilement, année du pied de page ;
+   - lecture des contenus publiés dans Supabase (actualités, événements, offres, partenaires,
+     bureau, cours, assemblées générales) : chaque bloc à remplir porte data-liste="…" ;
+   - formulaires (lettre d'information, contact). */
+(function () {
+  "use strict";
+
+  const CONFIG = window.AF_CONFIG || {};
+  let client = null;
+  function base() {
+    if (client) return client;
+    if (!window.supabase || !CONFIG.supabaseUrl) return null;
+    client = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseCle, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    return client;
+  }
+
+  // ------------------------------------------------------------------ outils
+  const echapper = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // Espace fine insécable avant : ; ! ? (typographie française)
+  const fr = (s) => echapper(s).replace(/ ([:;!?»])/g, " $1").replace(/« /g, "« ");
+  const ZONE = "Europe/Paris";
+  const fmt = (options) => new Intl.DateTimeFormat("fr-FR", { timeZone: ZONE, ...options });
+  const dateLongue = (d) => fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(d));
+  const dateCourte = (d) => fmt({ day: "numeric", month: "long", year: "numeric" }).format(new Date(d));
+  const jourMois = (d) => ({ jour: fmt({ day: "numeric" }).format(new Date(d)), mois: fmt({ month: "short" }).format(new Date(d)).replace(".", "") });
+  const heure = (d) => fmt({ hour: "2-digit", minute: "2-digit" }).format(new Date(d)).replace(":", " h ").replace(" h 00", " h");
+  const paragraphes = (texte) => String(texte || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => `<p>${fr(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const sur = (url) => /^https?:\/\//i.test(String(url || "")) ? echapper(url) : "";
+  const initiales = (m) => `${(m.prenom || "")[0] || ""}${(m.nom || "")[0] || ""}`.toUpperCase();
+
+  function message(el, texte, classe) {
+    el.innerHTML = `<div class="${classe || "vide"}">${texte}</div>`;
+  }
+  function erreurChargement(el) {
+    message(el, "Le contenu n'a pas pu être chargé. Réessayez dans un instant.");
+  }
+
+  // ------------------------------------------------------------------ menu principal
+  function menu() {
+    const onglets = [...document.querySelectorAll(".nav-principale .onglet")];
+    let minuterie = null;
+    const fermer = (sauf) => onglets.forEach((b) => {
+      if (b === sauf) return;
+      b.setAttribute("aria-expanded", "false");
+      document.getElementById(b.getAttribute("aria-controls"))?.classList.remove("ouvert");
+    });
+    const ouvrir = (b) => {
+      fermer(b);
+      b.setAttribute("aria-expanded", "true");
+      document.getElementById(b.getAttribute("aria-controls"))?.classList.add("ouvert");
+    };
+    const survol = window.matchMedia("(hover: hover) and (pointer: fine)");
+    onglets.forEach((b) => {
+      const li = b.parentElement;
+      b.addEventListener("click", () => (b.getAttribute("aria-expanded") === "true" ? fermer() : ouvrir(b)));
+      li.addEventListener("mouseenter", () => { if (!survol.matches) return; clearTimeout(minuterie); minuterie = setTimeout(() => ouvrir(b), 120); });
+      li.addEventListener("mouseleave", () => { if (!survol.matches) return; clearTimeout(minuterie); minuterie = setTimeout(() => fermer(), 180); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const ouvert = onglets.find((b) => b.getAttribute("aria-expanded") === "true");
+      if (ouvert) { fermer(); ouvert.focus(); }
+      fermerTiroir();
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-principale")) fermer(); });
+    document.addEventListener("focusin", (e) => { if (!e.target.closest(".nav-principale")) fermer(); });
+
+    const boutonMenu = document.querySelector(".bouton-menu");
+    const tiroir = document.getElementById("tiroir");
+    function fermerTiroir() {
+      if (!boutonMenu) return;
+      boutonMenu.setAttribute("aria-expanded", "false");
+      boutonMenu.setAttribute("aria-label", "Ouvrir le menu");
+      tiroir?.classList.remove("ouvert");
+      document.body.classList.remove("menu-ouvert");
+    }
+    boutonMenu?.addEventListener("click", () => {
+      const ouvert = boutonMenu.getAttribute("aria-expanded") === "true";
+      if (ouvert) return fermerTiroir();
+      boutonMenu.setAttribute("aria-expanded", "true");
+      boutonMenu.setAttribute("aria-label", "Fermer le menu");
+      tiroir?.classList.add("ouvert");
+      document.body.classList.add("menu-ouvert");
+    });
+    tiroir?.addEventListener("click", (e) => { if (e.target.closest("a")) fermerTiroir(); });
+    window.matchMedia("(min-width: 1121px)").addEventListener("change", (m) => { if (m.matches) fermerTiroir(); });
+  }
+
+  // ------------------------------------------------------------------ apparition au défilement
+  function reveler(racine) {
+    const blocs = [...(racine || document).querySelectorAll(".reveler:not(.visible)")];
+    if (!("IntersectionObserver" in window)) { blocs.forEach((b) => b.classList.add("visible")); return; }
+    const obs = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    blocs.forEach((b) => obs.observe(b));
+  }
+
+  // ------------------------------------------------------------------ actualités
+  const IMAGES_CATEGORIE = {
+    "Vie de l'association": "assets/img/encre/equipe.webp",
+    "Analyse de marché": "assets/img/encre/marches.webp",
+    "Corporate finance": "assets/img/encre/accord.webp",
+    Interview: "assets/img/encre/entretien.webp",
+    Publication: "assets/img/encre/lecture.webp",
+  };
+  function carteActu(a) {
+    const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/encre/lecture.webp";
+    return `<a class="carte actu reveler" href="article.html?slug=${encodeURIComponent(a.slug)}">
+      <div class="vignette"><img src="${image}" alt="" loading="lazy"></div>
+      <span class="surtitre">${echapper(a.categorie)}</span>
+      <h3>${fr(a.titre)}</h3>
+      ${a.chapo ? `<p>${fr(a.chapo)}</p>` : ""}
+      <span class="date">${dateCourte(a.publie_le)}</span>
+    </a>`;
+  }
+  async function listeActualites(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const limite = Number(el.dataset.limite) || 60;
+    const puces = el.dataset.filtres !== undefined;
+    const params = new URLSearchParams(location.search);
+    let categorie = params.get("categorie") || "";
+    const { data, error } = await db.from("actualites").select("slug,titre,chapo,categorie,image_url,publie_le")
+      .eq("publie", true).order("publie_le", { ascending: false }).limit(limite);
+    if (error) return erreurChargement(el);
+    const toutes = data || [];
+    const cats = ["Vie de l'association", "Analyse de marché", "Corporate finance", "Interview", "Publication"];
+    function dessiner() {
+      const liste = categorie ? toutes.filter((a) => a.categorie === categorie) : toutes;
+      const barre = puces ? `<div class="puces" role="group" aria-label="Filtrer par catégorie">
+        <button class="puce" type="button" data-cat="" aria-pressed="${!categorie}">Toutes</button>
+        ${cats.map((c) => `<button class="puce" type="button" data-cat="${echapper(c)}" aria-pressed="${c === categorie}">${echapper(c)}</button>`).join("")}
+      </div>` : "";
+      const corps = liste.length
+        ? `<div class="cartes" style="--n:${Number(el.dataset.colonnes) || 3}">${liste.map(carteActu).join("")}</div>`
+        : `<div class="vide">${categorie ? "Aucune publication dans cette catégorie pour le moment." : "Les premières analyses et actualités de l'association arrivent très bientôt."}</div>`;
+      el.innerHTML = barre + corps;
+      reveler(el);
+    }
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest(".puce"); if (!b) return;
+      categorie = b.dataset.cat;
+      const url = new URL(location.href);
+      if (categorie) url.searchParams.set("categorie", categorie); else url.searchParams.delete("categorie");
+      history.replaceState(null, "", url);
+      dessiner();
+    });
+    dessiner();
+  }
+
+  async function article(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const slug = new URLSearchParams(location.search).get("slug");
+    if (!slug) return message(el, `Article introuvable. <a href="actualites.html">Voir toutes les actualités</a>.`);
+    const { data, error } = await db.from("actualites").select("*").eq("slug", slug).eq("publie", true).maybeSingle();
+    if (error) return erreurChargement(el);
+    if (!data) return message(el, `Cet article n'existe pas ou n'est plus en ligne. <a href="actualites.html">Voir toutes les actualités</a>.`);
+    document.title = `${data.titre} | Audencia Finance`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", data.chapo || data.titre);
+    const courant = document.querySelector('.fil [aria-current]');
+    if (courant) courant.textContent = data.titre;
+    const image = sur(data.image_url);
+    el.innerHTML = `<header class="article-entete"><div class="conteneur etroit">
+        <span class="surtitre">${echapper(data.categorie)}</span>
+        <h1>${fr(data.titre)}</h1><span class="trait"></span>
+        <p class="meta">${dateLongue(data.publie_le)}${data.auteur ? ` · ${echapper(data.auteur)}` : ""}</p>
+      </div></header>
+      ${image ? `<div class="conteneur"><div class="article-image"><img src="${image}" alt=""></div></div>` : ""}
+      <div class="conteneur etroit article-corps">
+        ${data.chapo ? `<p class="chapeau">${fr(data.chapo)}</p>` : ""}
+        ${paragraphes(data.contenu)}
+        <p style="margin-top:56px"><a class="lien-fleche" href="actualites.html">Toutes les actualités</a></p>
+      </div>`;
+  }
+
+  // ------------------------------------------------------------------ événements
+  function horaire(e) {
+    if (e.horaire_a_preciser) return "Horaire à préciser";
+    if (!e.fin) return heure(e.debut);
+    const memeJour = fmt({ dateStyle: "short" }).format(new Date(e.debut)) === fmt({ dateStyle: "short" }).format(new Date(e.fin));
+    return memeJour ? `${heure(e.debut)} à ${heure(e.fin)}` : `${heure(e.debut)}, jusqu'au ${dateCourte(e.fin)}`;
+  }
+  function ligneEvenement(e, passe) {
+    const { jour, mois } = jourMois(e.debut);
+    const lien = sur(e.lien_inscription);
+    return `<article class="evenement reveler${passe ? " passe" : ""}">
+      <div class="jour"><strong>${jour}</strong><span>${mois}</span></div>
+      <div>
+        <span class="surtitre">${echapper(e.type)} · ${echapper(e.campus)}</span>
+        <h3>${fr(e.titre)}</h3>
+        <p class="meta">${dateLongue(e.debut)} · ${horaire(e)}${e.lieu ? ` · ${echapper(e.lieu)}` : ""}</p>
+        ${e.description ? `<p>${fr(e.description)}</p>` : ""}
+      </div>
+      <div class="action">${lien && !passe ? `<a class="bouton secondaire" href="${lien}" rel="noopener" target="_blank">S'inscrire</a>` : ""}</div>
+    </article>`;
+  }
+  async function listeEvenements(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const periode = el.dataset.periode || "avenir";
+    const limite = Number(el.dataset.limite) || 50;
+    const maintenant = new Date(Date.now() - 6 * 3600e3).toISOString();
+    let q = db.from("evenements").select("*").eq("publie", true);
+    q = periode === "passes" ? q.lt("debut", maintenant).order("debut", { ascending: false }) : q.gte("debut", maintenant).order("debut", { ascending: true });
+    const { data, error } = await q.limit(limite);
+    if (error) return erreurChargement(el);
+    if (!data?.length) {
+      return message(el, periode === "passes" ? "Les événements passés apparaîtront ici." :
+        `Le programme des prochains événements sera publié très bientôt. Inscrivez-vous à la lettre d'information pour être prévenu.`);
+    }
+    el.innerHTML = data.map((e) => ligneEvenement(e, periode === "passes")).join("");
+    reveler(el);
+  }
+
+  // ------------------------------------------------------------------ offres
+  async function listeOffres(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const { data, error } = await db.from("offres").select("*").eq("publie", true).order("created_at", { ascending: false });
+    if (error) return erreurChargement(el);
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const offres = (data || []).filter((o) => !o.expire_le || o.expire_le >= aujourdhui);
+    const valeurs = (cle) => [...new Set(offres.map((o) => o[cle]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+    const choix = (nom, libelle, cle) => `<label>${libelle}<select data-filtre="${cle}"><option value="">Tous</option>${valeurs(cle).map((v) => `<option>${echapper(v)}</option>`).join("")}</select></label>`;
+    el.innerHTML = `<form class="filtres" role="search" aria-label="Filtrer les offres">
+        <label>Mot-clé<input type="search" data-filtre="texte" placeholder="Intitulé, entreprise…"></label>
+        ${choix("contrat", "Contrat", "contrat")}${choix("domaine", "Métier", "domaine")}${choix("ville", "Ville", "ville")}
+      </form>
+      <p class="note" data-compte aria-live="polite"></p>
+      <ul class="lignes" data-resultats></ul>`;
+    const form = el.querySelector("form");
+    const resultats = el.querySelector("[data-resultats]");
+    const compte = el.querySelector("[data-compte]");
+    function dessiner() {
+      const f = Object.fromEntries([...form.querySelectorAll("[data-filtre]")].map((c) => [c.dataset.filtre, c.value.trim().toLowerCase()]));
+      const liste = offres.filter((o) =>
+        (!f.contrat || o.contrat.toLowerCase() === f.contrat) && (!f.domaine || o.domaine.toLowerCase() === f.domaine) &&
+        (!f.ville || (o.ville || "").toLowerCase() === f.ville) &&
+        (!f.texte || `${o.titre} ${o.entreprise} ${o.description || ""}`.toLowerCase().includes(f.texte)));
+      compte.textContent = offres.length ? `${liste.length} offre${liste.length > 1 ? "s" : ""}` : "";
+      resultats.innerHTML = liste.length ? liste.map((o) => `<li class="ligne">
+          <div>
+            <span class="surtitre">${echapper(o.domaine)}</span>
+            <h3>${fr(o.titre)}</h3>
+            <div class="meta"><span>${echapper(o.entreprise)}</span><span>${echapper(o.contrat)}</span>${o.ville ? `<span>${echapper(o.ville)}</span>` : ""}${o.debut ? `<span>Début : ${echapper(o.debut)}</span>` : ""}</div>
+            ${o.description ? `<p class="description">${fr(o.description)}</p>` : ""}
+          </div>
+          ${sur(o.lien) ? `<a class="lien-fleche" href="${sur(o.lien)}" rel="noopener" target="_blank">Postuler</a>` : ""}
+        </li>`).join("")
+        : `<li class="vide">${offres.length ? "Aucune offre ne correspond à ces critères." : "Aucune offre n'est publiée pour le moment. Les opportunités transmises par nos partenaires seront affichées ici."}</li>`;
+    }
+    form.addEventListener("input", dessiner);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    dessiner();
+  }
+
+  // ------------------------------------------------------------------ partenaires
+  async function listePartenaires(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const { data, error } = await db.from("partenaires").select("*").eq("publie", true).order("ordre").order("nom");
+    if (error) return erreurChargement(el);
+    if (!data?.length) return message(el, `Nos partenaires seront présentés ici. Vous souhaitez en faire partie ? <a href="#devenir-partenaire">Devenez partenaire</a>.`);
+    el.innerHTML = `<div class="logos">${data.map((p) => {
+      const lien = sur(p.site);
+      const balise = lien ? `a href="${lien}" rel="noopener" target="_blank"` : "div";
+      return `<${balise} class="reveler">
+        <div class="logo">${sur(p.logo_url) ? `<img src="${sur(p.logo_url)}" alt="${echapper(p.nom)}" loading="lazy">` : `<span class="nom-seul">${echapper(p.nom)}</span>`}</div>
+        <span class="surtitre" style="margin:0">${echapper(p.categorie)}</span>
+        ${p.description ? `<p>${fr(p.description)}</p>` : ""}
+      </${lien ? "a" : "div"}>`;
+    }).join("")}</div>`;
+    reveler(el);
+  }
+
+  // ------------------------------------------------------------------ bureau
+  const ORDRE_POLES = ["Bureau", "Événements", "Démarchage", "Communication", "Expertise"];
+  const TEXTE_POLES = {
+    "Bureau": "Il dirige l'association, représente l'AF auprès de l'école et des partenaires, et veille aux deux filières.",
+    "Événements": "Conférences, visites, études de cas et concours : il construit le programme de l'année.",
+    "Démarchage": "Il noue les relations avec les entreprises, les intervenants et les partenaires.",
+    "Communication": "Réseaux sociaux, affiches, photos : il fait connaître l'association et ses rendez-vous.",
+    "Expertise": "Cours, articles, analyses, lettre d'information : il produit le contenu financier de l'AF.",
+  };
+  function personne(m) {
+    const photo = sur(m.photo_url);
+    return `<article class="personne reveler">
+      <div class="portrait">${photo ? `<img src="${photo}" alt="Portrait de ${echapper(m.prenom)} ${echapper(m.nom)}" loading="lazy">` : `<span class="initiales" aria-hidden="true">${echapper(initiales(m))}</span>`}</div>
+      <h3>${echapper(m.prenom)} ${echapper(m.nom)}</h3>
+      <p class="poste">${echapper(m.poste)}</p>
+      ${m.filiere || m.campus ? `<p class="meta">${[m.filiere, m.campus].filter(Boolean).map(echapper).join(" · ")}</p>` : ""}
+      ${sur(m.linkedin) ? `<a class="linkedin" href="${sur(m.linkedin)}" rel="noopener" target="_blank">LinkedIn</a>` : ""}
+    </article>`;
+  }
+  async function bureau(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const [{ data: mandats }, { data: membres, error }] = await Promise.all([
+      db.from("mandats").select("*").eq("publie", true).order("libelle", { ascending: false }),
+      db.from("membres").select("*").eq("publie", true).order("ordre").order("nom"),
+    ]);
+    if (error) return erreurChargement(el);
+    const mandat = (mandats || []).find((m) => m.actif) || (mandats || [])[0];
+    const libelle = mandat?.libelle || (membres || [])[0]?.mandat || "";
+    const photoEl = document.querySelector("[data-photo-mandat]");
+    if (photoEl) {
+      const photo = sur(mandat?.photo_url);
+      photoEl.innerHTML = `<figure class="photo-mandat">
+        <div class="cadre">${photo ? `<img src="${photo}" alt="L'équipe d'Audencia Finance, mandat ${echapper(libelle)}">`
+          : `<div class="attente"><img src="assets/img/logo-af-marine.png" alt=""><p>La photo de l'équipe du mandat ${echapper(libelle || "en cours")} sera publiée très prochainement.</p></div>`}</div>
+        ${photo && mandat?.legende ? `<figcaption>${fr(mandat.legende)}</figcaption>` : ""}
+      </figure>`;
+    }
+    const liste = (membres || []).filter((m) => !libelle || !m.mandat || m.mandat === libelle);
+    if (!liste.length) return message(el, "La composition de l'équipe sera publiée très bientôt.");
+    const poles = [...new Set(liste.map((m) => m.pole || "Autres"))].sort((a, b) =>
+      (ORDRE_POLES.indexOf(a) + 1 || 99) - (ORDRE_POLES.indexOf(b) + 1 || 99));
+    el.innerHTML = poles.map((p) => {
+      const gens = liste.filter((m) => (m.pole || "Autres") === p);
+      let corps;
+      if (p === "Bureau") {
+        corps = `<div class="personnes cinq">${gens.map(personne).join("")}</div>`;
+      } else {
+        const resp = gens.filter((m) => /responsable/i.test(m.poste));
+        const autres = gens.filter((m) => !resp.includes(m));
+        const groupes = ["Market", "Corporate"].map((f) => [f, autres.filter((m) => m.filiere === f)]).filter(([, g]) => g.length);
+        const sansFiliere = autres.filter((m) => !m.filiere);
+        corps = `${resp.length ? `<div class="personnes compact">${resp.map(personne).join("")}</div>` : ""}
+          ${groupes.map(([f, g]) => `<div class="sous-groupe"><h3 class="etiquette">Filière ${f === "Market" ? "Market" : "Corporate"}</h3><div class="personnes compact">${g.map(personne).join("")}</div></div>`).join("")}
+          ${sansFiliere.length ? `<div class="sous-groupe"><div class="personnes compact">${sansFiliere.map(personne).join("")}</div></div>` : ""}`;
+      }
+      const titre = p === "Bureau" ? "Le bureau" : `Pôle ${p}`;
+      return `<section class="groupe-bureau" id="${p === "Bureau" ? "bureau" : "pole-" + p.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}">
+        <header><h2>${echapper(titre)}</h2>${TEXTE_POLES[p] ? `<p>${fr(TEXTE_POLES[p])}</p>` : ""}</header>${corps}</section>`;
+    }).join("");
+    const compte = document.querySelector("[data-compte-membres]");
+    if (compte) compte.textContent = String(liste.length);
+    reveler(el);
+  }
+
+  // ------------------------------------------------------------------ cours (couverture et titre seulement)
+  const FILIERES_COURS = { Corporate: "Corporate", Market: "Market", Outils: "Outils" };
+  function couverture(c) {
+    const cle = c.filiere.toLowerCase();
+    const num = String(c.numero).padStart(2, "0");
+    const image = sur(c.couverture_url);
+    if (image) {
+      return `<article class="couverture ${cle} reveler"><img class="fond" src="${image}" alt="Couverture du cours ${echapper(c.titre)}" loading="lazy"></article>`;
+    }
+    const photo = cle === "market" ? "assets/img/cours/market.webp" : "assets/img/cours/corporate.webp";
+    return `<article class="couverture ${cle} reveler">
+      <img class="embleme" src="assets/img/logo-af-blanc.png" alt="">
+      <div class="bloc">
+        <span class="surtitre">${FILIERES_COURS[c.filiere]} · ${num}</span>
+        <h3>${fr(c.titre)}</h3>
+        <span class="trait"></span>
+        <p class="acces">Réservé aux membres</p>
+      </div>
+      <div class="bande-photo"><img src="${photo}" alt="" loading="lazy"></div>
+    </article>`;
+  }
+  async function listeCours(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const { data, error } = await db.from("cours").select("filiere,numero,titre,couverture_url").eq("publie", true).order("numero");
+    if (error) return erreurChargement(el);
+    if (!data?.length) return message(el, "Les couvertures des cours de l'année seront présentées ici au fil de leur publication.");
+    const titres = { Corporate: "Filière Corporate : finance d'entreprise", Market: "Filière Market : finance de marché", Outils: "Outils et certifications" };
+    el.innerHTML = ["Corporate", "Market", "Outils"].map((f) => {
+      const liste = data.filter((c) => c.filiere === f);
+      return liste.length ? `<section class="groupe-cours"><h2>${titres[f]}</h2><div class="couvertures">${liste.map(couverture).join("")}</div></section>` : "";
+    }).join("");
+    reveler(el);
+  }
+
+  // ------------------------------------------------------------------ assemblées générales
+  async function listeAssemblees(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const { data, error } = await db.from("assemblees").select("*").eq("publie", true).order("date_ag", { ascending: false });
+    if (error) return erreurChargement(el);
+    if (!data?.length) return message(el, "Les résumés des assemblées générales seront publiés ici.");
+    el.innerHTML = data.map((a) => `<article class="assemblee reveler">
+      <time datetime="${echapper(a.date_ag)}">${dateCourte(a.date_ag + "T12:00:00Z")}</time>
+      <div><h3>${fr(a.titre)}</h3><div class="resume">${paragraphes(a.resume)}</div>
+      ${sur(a.document_url) ? `<a class="lien-fleche" href="${sur(a.document_url)}" rel="noopener" target="_blank">Lire le compte rendu</a>` : ""}</div>
+    </article>`).join("");
+    reveler(el);
+  }
+
+  // ------------------------------------------------------------------ accueil : vignettes du héros
+  async function teasers(el) {
+    const db = base(); if (!db) return;
+    const maintenant = new Date().toISOString();
+    const [ev, ac] = await Promise.all([
+      db.from("evenements").select("titre,debut").eq("publie", true).gte("debut", maintenant).order("debut").limit(1),
+      db.from("actualites").select("titre,slug,categorie").eq("publie", true).order("publie_le", { ascending: false }).limit(1),
+    ]);
+    const e = ev.data?.[0], a = ac.data?.[0];
+    const t1 = el.querySelector('[data-teaser="evenement"]'), t2 = el.querySelector('[data-teaser="actualite"]');
+    if (e && t1) { t1.querySelector(".surtitre").textContent = `Prochain rendez-vous · ${dateCourte(e.debut)}`; t1.querySelector("strong").innerHTML = fr(e.titre); }
+    if (a && t2) { t2.href = `article.html?slug=${encodeURIComponent(a.slug)}`; t2.querySelector(".surtitre").textContent = a.categorie; t2.querySelector("strong").innerHTML = fr(a.titre); }
+  }
+
+  // ------------------------------------------------------------------ formulaires
+  function retour(form, texte, ok) {
+    const r = form.querySelector(".retour");
+    if (!r) return;
+    r.textContent = texte;
+    r.className = `retour ${ok ? "ok" : "erreur"}`;
+  }
+  const emailValide = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+  function formulaires() {
+    document.querySelectorAll("[data-formulaire]").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const db = base();
+        const bouton = form.querySelector('[type="submit"]');
+        const d = Object.fromEntries(new FormData(form));
+        if (d.site_web) return retour(form, "Merci, votre message a bien été envoyé.", true);   // pot de miel
+        if (!db) return retour(form, "Le service est momentanément indisponible. Réessayez plus tard.", false);
+        const email = String(d.email || "").trim();
+        if (!emailValide(email)) return retour(form, "Indiquez une adresse e-mail valide.", false);
+        bouton.disabled = true;
+        try {
+          if (form.dataset.formulaire === "newsletter") {
+            const { error } = await db.rpc("inscrire_newsletter", { p_email: email, p_prenom: d.prenom || null });
+            if (error) throw error;
+            form.reset();
+            retour(form, "C'est noté : vous recevrez notre prochaine lettre.", true);
+          } else {
+            if (String(d.message || "").trim().length < 10) throw new Error("court");
+            if (!form.querySelector('[name="accord"]')?.checked) throw new Error("accord");
+            const { error } = await db.from("messages").insert({
+              objet: d.objet || "Question", nom: String(d.nom || "").trim(), email,
+              organisation: String(d.organisation || "").trim() || null, campus: d.campus || null, message: String(d.message).trim(),
+            });
+            if (error) throw error;
+            form.reset();
+            retour(form, "Merci, votre message a bien été envoyé. Nous vous répondons au plus vite.", true);
+          }
+        } catch (err) {
+          const m = err?.message === "court" ? "Votre message doit faire au moins 10 caractères."
+            : err?.message === "accord" ? "Merci d'accepter l'utilisation de vos données pour traiter votre demande."
+            : "L'envoi n'a pas abouti. Vérifiez les champs, puis réessayez.";
+          retour(form, m, false);
+        } finally {
+          bouton.disabled = false;
+        }
+      });
+    });
+    // Objet du message prérempli depuis l'adresse (contact.html?objet=Partenariat)
+    const objet = new URLSearchParams(location.search).get("objet");
+    const select = document.querySelector('[data-formulaire="contact"] [name="objet"]');
+    if (objet && select && [...select.options].some((o) => o.value === objet)) select.value = objet;
+  }
+
+  // ------------------------------------------------------------------ démarrage
+  const RENDUS = {
+    actualites: listeActualites, evenements: listeEvenements, offres: listeOffres, partenaires: listePartenaires,
+    bureau, cours: listeCours, assemblees: listeAssemblees,
+  };
+  function demarrer() {
+    menu();
+    formulaires();
+    document.querySelectorAll("[data-annee]").forEach((s) => { s.textContent = new Date().getFullYear(); });
+    document.querySelectorAll("[data-desk]").forEach((a) => { if (CONFIG.desk) a.href = CONFIG.desk; });
+    document.querySelectorAll("[data-liste]").forEach((el) => {
+      const rendu = RENDUS[el.dataset.liste];
+      if (rendu) rendu(el).catch(() => erreurChargement(el));
+    });
+    const art = document.querySelector("[data-article]");
+    if (art) article(art).catch(() => erreurChargement(art));
+    const t = document.querySelector("[data-teasers]");
+    if (t) teasers(t).catch(() => {});
+    reveler();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
+})();

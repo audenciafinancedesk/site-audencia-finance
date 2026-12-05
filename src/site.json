@@ -1,0 +1,163 @@
+{
+  "nom": "Audencia Finance",
+  "url": "https://audenciafinancedesk.github.io/site-audencia-finance/",
+  "description": "Audencia Finance, l'association de finance des étudiants d'Audencia, à Nantes et à Paris : corporate finance, marchés financiers, conférences, partenaires et carrières.",
+  "supabaseUrl": "https://jzetuumhjmqsanqtevnu.supabase.co",
+  "supabaseCle": "sb_publishable_aTW1wz4WCs4hyg8xSY090Q_lu8PEvd1",
+  "liens": {
+    "linkedin": "https://www.linkedin.com/company/audencia-finance/",
+    "instagram": "https://www.instagram.com/audencia_finance/",
+    "desk": "https://audencia-finance.github.io/suivi-af/",
+    "audencia": "https://www.audencia.com/"
+  },
+  "adresse": {
+    "nantes": [
+      "Audencia, Atlantic Campus",
+      "8 route de la Jonelière",
+      "44312 Nantes"
+    ],
+    "paris": [
+      "Audencia, campus de Paris",
+      "122 boulevard Victor Hugo",
+      "93400 Saint-Ouen-sur-Seine"
+    ]
+  },
+  "navigation": [
+    {
+      "id": "association",
+      "titre": "L'association",
+      "lien": "association.html",
+      "texte": "Une association étudiante d'Audencia qui fait vivre la finance, de Nantes à Paris, par la pratique et la rencontre de professionnels.",
+      "sous": [
+        [
+          "Qui sommes-nous",
+          "association.html"
+        ],
+        [
+          "Notre histoire",
+          "histoire.html"
+        ],
+        [
+          "Le bureau",
+          "bureau.html"
+        ],
+        [
+          "Assemblées générales",
+          "assemblees.html"
+        ],
+        [
+          "Audencia, notre école",
+          "audencia.html"
+        ]
+      ]
+    },
+    {
+      "id": "expertises",
+      "titre": "Expertises",
+      "lien": "expertises.html",
+      "texte": "Deux pôles pour apprendre la finance en la pratiquant : la finance d'entreprise et les marchés financiers.",
+      "sous": [
+        [
+          "Corporate finance",
+          "corporate-finance.html"
+        ],
+        [
+          "Marchés financiers",
+          "marches-financiers.html"
+        ],
+        [
+          "Nos cours",
+          "cours.html"
+        ],
+        [
+          "Formations et certifications",
+          "expertises.html#formations"
+        ],
+        [
+          "Nos équipes",
+          "expertises.html#equipes"
+        ]
+      ]
+    },
+    {
+      "id": "partenaires",
+      "titre": "Partenaires",
+      "lien": "partenaires.html",
+      "texte": "Fonds, banques, cabinets de conseil et d'audit : les professionnels qui accompagnent nos membres.",
+      "sous": [
+        [
+          "Nos partenaires",
+          "partenaires.html"
+        ],
+        [
+          "Devenir partenaire",
+          "partenaires.html#devenir-partenaire"
+        ]
+      ]
+    },
+    {
+      "id": "talents",
+      "titre": "Talents",
+      "lien": "talents.html",
+      "texte": "Rejoindre l'association, préparer sa carrière et trouver son stage ou son alternance en finance.",
+      "sous": [
+        [
+          "Rejoindre l'AF",
+          "talents.html"
+        ],
+        [
+          "Offres de stage et d'alternance",
+          "offres.html"
+        ],
+        [
+          "Préparer sa carrière",
+          "talents.html#carriere"
+        ]
+      ]
+    },
+    {
+      "id": "actualites",
+      "titre": "Actualités",
+      "lien": "actualites.html",
+      "texte": "Analyses de marché, interviews, vie de l'association et rendez-vous à venir.",
+      "sous": [
+        [
+          "Toutes les actualités",
+          "actualites.html"
+        ],
+        [
+          "Analyses de marché",
+          "actualites.html?categorie=Analyse+de+march%C3%A9"
+        ],
+        [
+          "Interviews",
+          "actualites.html?categorie=Interview"
+        ],
+        [
+          "Événements",
+          "evenements.html"
+        ]
+      ]
+    },
+    {
+      "id": "campus",
+      "titre": "Campus & contact",
+      "lien": "campus.html",
+      "texte": "Audencia Finance est présente sur les campus de Nantes et de Paris.",
+      "sous": [
+        [
+          "Nantes",
+          "campus.html#nantes"
+        ],
+        [
+          "Paris",
+          "campus.html#paris"
+        ],
+        [
+          "Nous contacter",
+          "contact.html"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# Site d'Audencia Finance
+
+Le site public de l'association de finance d'Audencia (Nantes et Paris), avec un espace d'administration relié à Supabase.
+
+- **Site publié** : GitHub Pages, à partir du dossier `docs/` de la branche `main`.
+- **Contenus dynamiques** (actualités, événements, équipe, cours, assemblées générales, offres, partenaires) : base Supabase du site, modifiée depuis `admin.html`.
+- **Espace membres** : le Desk (dépôt séparé), lié depuis la barre du haut et la page des cours.
+
+## Structure
+
+```
+src/
+  site.json          nom, adresse du site, Supabase (clé publique), liens, adresses, menu principal
+  pages/*.html       une page par fichier ; en tête, un commentaire JSON (titre, description, rubrique, héros)
+  assets/css/site.css  charte AF : Jost, marine, nuit, glacier, ivoire ; tous les composants
+  assets/js/site.js    menu, formulaires, lecture des contenus Supabase (blocs data-liste="…")
+  assets/js/admin.js   espace d'administration
+  assets/img/          logos AF, photos (libres de droits), illustrations à l'encre, couvertures de cours
+outils/construire.js   génère docs/ : gabarit commun, plan du site, sitemap.xml, robots.txt, config.js
+supabase/schema.sql    tables, droits (RLS), stockage des images
+docs/                  site généré (ne pas modifier à la main)
+```
+
+## Construire
+
+```bash
+node outils/construire.js
+```
+
+Le script signale les liens internes et les images introuvables. Pour voir le site en local :
+
+```bash
+cd docs && python3 -m http.server 8765
+```
+
+## Publier
+
+1. Dépôt public, puis **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
+2. Dans Supabase, **Authentication → URL Configuration** : mettre l'adresse du site comme *Site URL* et ajouter `…/admin.html` aux *Redirect URLs* (liens de confirmation et de mot de passe oublié).
+
+## Administrer
+
+- Ouvrir `admin.html`, créer un compte avec son adresse, confirmer l'adresse, se connecter.
+- Un compte n'a les droits d'écriture que si son adresse figure dans l'onglet **Administrateurs**.
+  Pour le tout premier administrateur, dans l'éditeur SQL de Supabase :
+  ```sql
+  insert into public.invitations_admin (email) values ('prenom.nom@exemple.fr');
+  ```
+- Chaque contenu a une case **Publié sur le site** : décochée, il reste en brouillon, invisible du public.
+- Les cours n'affichent que leur couverture et leur titre ; le contenu reste dans le Desk.
+- La photo de groupe du mandat se dépose dans l'onglet **Photo du mandat** ; les portraits dans **Équipe**.
+
+## Règles de l'identité visuelle
+
+- Logo jamais déformé, en blanc ou en marine uniquement.
+- Jost seule ; titres en Light, métadonnées en capitales espacées ; trait d'accent glacier sous les titres.
+- Typographie française : le générateur ajoute les espaces fines avant `: ; ! ?`.
+- Photos libres de droits uniquement (pas de photos de personnalités), aucune image générée par IA.

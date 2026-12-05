@@ -205,10 +205,12 @@
     const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/encre-libre/lecture.webp";
     return `<a class="carte actu reveler" href="article.html?slug=${encodeURIComponent(a.slug)}">
       <div class="vignette"><img src="${image}" alt="" loading="lazy"></div>
-      <span class="surtitre">${echapper(a.categorie)}</span>
-      <h3>${fr(a.titre)}</h3>
-      ${a.chapo ? `<p>${fr(a.chapo)}</p>` : ""}
-      <span class="date">${dateCourte(a.publie_le)}</span>
+      <div class="corps-carte">
+        <span class="surtitre">${echapper(a.categorie)}</span>
+        <h3>${fr(a.titre)}</h3>
+        ${a.chapo ? `<p>${fr(a.chapo)}</p>` : ""}
+        <span class="date">${dateCourte(a.publie_le)}</span>
+      </div>
     </a>`;
   }
   async function listeActualites(el) {
@@ -243,7 +245,7 @@
       const compte = el.querySelector("[data-compte]");
       if (compte) compte.textContent = toutes.length ? `${liste.length} publication${liste.length > 1 ? "s" : ""}` : "";
       zone.innerHTML = liste.length
-        ? `<div class="cartes" style="--n:${Number(el.dataset.colonnes) || 3}">${liste.map(carteActu).join("")}</div>`
+        ? `<div class="cartes${liste.length === 1 ? " a-la-une" : ""}" style="--n:${Math.min(Number(el.dataset.colonnes) || 3, liste.length)}">${liste.map(carteActu).join("")}</div>`
         : `<div class="vide">${toutes.length ? "Aucune publication ne correspond à ces critères pour le moment." : "Les premières analyses et actualités de l'association arrivent très bientôt."}</div>`;
       reveler(zone);
     }
@@ -534,36 +536,77 @@
   }
 
   // ------------------------------------------------------------------ cours (couverture et titre seulement)
-  const FILIERES_COURS = { Corporate: "Corporate", Market: "Market", Outils: "Outils" };
-  function couverture(c) {
-    const cle = c.filiere.toLowerCase();
+  // Chaque filière est une étagère de brochures : couverture photo voilée de marine, titre en capitales fines,
+  // collection « Filière · numéro », emblème AF en pied. Flèches sous l'étagère quand elle déborde.
+  const FILIERES_COURS = {
+    Corporate: { titre: "Corporate", texte: "Finance d'entreprise : comptabilité, analyse financière, valorisation, financement et métiers du deal." },
+    Market: { titre: "Market", texte: "Finance de marché : produits, marchés, gestion de portefeuille et métiers de la salle des marchés." },
+    Outils: { titre: "Outils et certifications", texte: "" },
+  };
+  const PHOTO_COUVERTURE = "assets/img/cours/couverture.webp";
+  function brochure(c) {
     const num = String(c.numero).padStart(2, "0");
+    const nom = `${c.filiere} · ${num}`;
     const image = sur(c.couverture_url);
     if (image) {
-      return `<article class="couverture ${cle} reveler"><img class="fond" src="${image}" alt="Couverture du cours ${echapper(c.titre)}" loading="lazy"></article>`;
+      return `<article class="brochure image-seule" aria-label="Cours ${echapper(nom)} : ${echapper(c.titre)}"><img class="brochure-photo" src="${image}" alt="" loading="lazy"></article>`;
     }
-    const photo = cle === "market" ? "assets/img/cours/market.webp" : "assets/img/cours/corporate.webp";
-    return `<article class="couverture ${cle} reveler">
-      <img class="embleme" src="assets/img/logo-af-blanc.png" alt="">
-      <div class="bloc">
-        <span class="surtitre">${FILIERES_COURS[c.filiere]} · ${num}</span>
-        <h3>${fr(c.titre)}</h3>
-        <span class="trait"></span>
-        <p class="acces">Réservé aux membres</p>
-      </div>
-      <div class="bande-photo"><img src="${photo}" alt="" loading="lazy"></div>
+    return `<article class="brochure" aria-label="Cours ${echapper(nom)} : ${echapper(c.titre)}">
+      <img class="brochure-photo" src="${PHOTO_COUVERTURE}" alt="" loading="lazy">
+      <div class="brochure-centre"><h4>${fr(c.titre)}</h4><span class="brochure-coll">${echapper(nom)}</span></div>
+      <div class="brochure-marque"><img src="assets/img/logo-af-blanc.png" alt=""><span>Audencia Finance</span></div>
     </article>`;
+  }
+  function brochureAVenir(filiere) {
+    return `<article class="brochure a-venir" aria-label="Premier cours ${echapper(filiere)} à paraître">
+      <div class="brochure-centre"><span class="brochure-coll">${echapper(filiere)} · 01</span><h4>Premier cours à paraître</h4></div>
+      <div class="brochure-marque"><img src="assets/img/logo-af-marine.png" alt=""><span>Audencia Finance</span></div>
+    </article>`;
+  }
+  function etagere(f, liste) {
+    const t = FILIERES_COURS[f];
+    return `<section class="filiere-cours reveler" id="cours-${f.toLowerCase()}" aria-labelledby="titre-cours-${f.toLowerCase()}">
+      <div class="filiere-entete">
+        <span class="surtitre">Filière</span>
+        <h3 id="titre-cours-${f.toLowerCase()}">${t.titre}</h3>
+        ${t.texte ? `<p>${fr(t.texte)}</p>` : ""}
+      </div>
+      <div class="etagere">
+        <div class="etagere-piste" tabindex="0" aria-label="Cours de la filière ${echapper(t.titre)}">${liste.length ? liste.map(brochure).join("") : brochureAVenir(f)}</div>
+        <div class="etagere-fleches" hidden>
+          <button type="button" class="precedent" aria-label="Cours précédents">←</button>
+          <button type="button" class="suivant" aria-label="Cours suivants">→</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function brancherEtageres(el) {
+    el.querySelectorAll(".etagere").forEach((e) => {
+      const piste = e.querySelector(".etagere-piste");
+      const fleches = e.querySelector(".etagere-fleches");
+      const [prec, suiv] = fleches.querySelectorAll("button");
+      const pas = () => (piste.querySelector(".brochure")?.getBoundingClientRect().width || 300) + 48;
+      const maj = () => {
+        const deborde = piste.scrollWidth - piste.clientWidth > 4;
+        fleches.hidden = !deborde;
+        prec.disabled = piste.scrollLeft <= 2;
+        suiv.disabled = piste.scrollLeft >= piste.scrollWidth - piste.clientWidth - 2;
+      };
+      prec.addEventListener("click", () => piste.scrollBy({ left: -pas(), behavior: "smooth" }));
+      suiv.addEventListener("click", () => piste.scrollBy({ left: pas(), behavior: "smooth" }));
+      piste.addEventListener("scroll", maj, { passive: true });
+      window.addEventListener("resize", maj);
+      maj();
+    });
   }
   async function listeCours(el) {
     const db = base(); if (!db) return erreurChargement(el);
     const { data, error } = await db.from("cours").select("filiere,numero,titre,couverture_url").eq("publie", true).order("numero");
     if (error) return erreurChargement(el);
-    if (!data?.length) return message(el, "Les couvertures des cours de l'année seront présentées ici au fil de leur publication.");
-    const titres = { Corporate: "Filière Corporate : finance d'entreprise", Market: "Filière Market : finance de marché", Outils: "Outils et certifications" };
-    el.innerHTML = ["Corporate", "Market", "Outils"].map((f) => {
-      const liste = data.filter((c) => c.filiere === f);
-      return liste.length ? `<section class="groupe-cours"><h2>${titres[f]}</h2><div class="couvertures">${liste.map(couverture).join("")}</div></section>` : "";
-    }).join("");
+    const tous = data || [];
+    const filieres = ["Corporate", "Market"].concat(tous.some((c) => c.filiere === "Outils") ? ["Outils"] : []);
+    el.innerHTML = filieres.map((f) => etagere(f, tous.filter((c) => c.filiere === f))).join("");
+    brancherEtageres(el);
     reveler(el);
   }
 

@@ -243,7 +243,16 @@ a.carte:hover h3 { color: var(--marine-vif); }
 
 /* carte d'actualité, sans image obligatoire */
 .carte.actu .vignette { aspect-ratio: 1.6; }
-.carte.actu .date { font-size: 13px; color: var(--encre-2); letter-spacing: 0.06em; margin-top: 6px; }
+.carte.actu .date { display: block; font-size: 13px; color: var(--encre-2); letter-spacing: 0.06em; margin-top: 6px; }
+.carte.actu .surtitre { display: block; }
+/* une seule publication : carte à la une, image et texte côte à côte sur toute la largeur */
+.cartes.a-la-une { grid-template-columns: 1fr; }
+.cartes.a-la-une .carte.actu { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 72px; align-items: center; }
+.cartes.a-la-une .carte.actu .vignette { margin-bottom: 0; }
+.cartes.a-la-une .carte.actu h3 { font-size: 34px; font-weight: 300; margin-bottom: 18px; }
+.cartes.a-la-une .carte.actu p { font-size: 17px; max-width: 520px; }
+.cartes.a-la-une .carte.actu .date { margin-top: 20px; }
+@media (max-width: 760px) { .cartes.a-la-une .carte.actu { grid-template-columns: 1fr; } .cartes.a-la-une .carte.actu .vignette { margin-bottom: 24px; } .cartes.a-la-une .carte.actu h3 { font-size: 26px; } }
 
 /* ---------- duo image et texte ---------- */
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
@@ -462,26 +471,43 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .js .reveler.visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveler { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
 
-/* ---------- couvertures de cours (cartouche AF : emblème, filière · numéro, titre Light, trait glacier) ---------- */
-.couvertures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
-.couverture { position: relative; aspect-ratio: 0.72; background: var(--marine); color: var(--brume); padding: 28px 26px; display: flex; flex-direction: column; overflow: hidden; }
-.couverture.market { background: var(--nuit); }
-.couverture.outils { background: var(--marine-vif); }
-.couverture::before { content: ""; position: absolute; right: -40%; bottom: -30%; width: 110%; aspect-ratio: 1; border: 1px solid rgba(214, 235, 254, 0.14); border-radius: 50%; }
-.couverture > img.embleme { height: 30px; width: auto; align-self: flex-start; margin-bottom: auto; position: relative; }
-.couverture > img.fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1; }
-.couverture .surtitre { color: var(--glacier); font-size: 11px; margin: 0 0 12px; position: relative; }
-.couverture h3 { color: var(--blanc); font-size: 22px; font-weight: 300; line-height: 1.25; position: relative; }
-.couverture .trait { background: var(--glacier); width: 40px; margin-top: 18px; position: relative; }
-.couverture .bande-photo { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; overflow: hidden; }
-.couverture .bande-photo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2); }
-.couverture .bande-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 24, 48, 0.55), rgba(11, 24, 48, 0.1)); }
-.couverture .bloc { position: relative; margin-bottom: 38%; }
-.couverture .acces { position: relative; margin-top: 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ardoise); }
-.groupe-cours + .groupe-cours { margin-top: 72px; }
-.groupe-cours > h2 { font-size: 30px; margin-bottom: 28px; }
-@media (max-width: 960px) { .couvertures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .couvertures { grid-template-columns: 1fr 1fr; gap: 16px; } .couverture { padding: 20px 18px; } .couverture h3 { font-size: 18px; } }
+/* ---------- cours : étagères de brochures (photo voilée de marine, titre en capitales fines, emblème AF en pied) ---------- */
+.filiere-cours + .filiere-cours { margin-top: 96px; }
+.filiere-entete { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 64px; align-items: end; padding-bottom: 28px; border-bottom: 1px solid var(--filet); }
+.filiere-entete .surtitre { grid-column: 1 / -1; margin-bottom: 8px; }
+.filiere-entete h3 { font-size: 40px; font-weight: 300; }
+.filiere-entete p { color: var(--encre-2); margin: 0; max-width: 560px; }
+.etagere { margin-top: 8px; }
+.etagere-piste { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 48px) / 4); gap: 48px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 36px; scrollbar-width: none; padding: 48px 4px 56px 36px; margin-left: -36px; }
+.etagere-piste::-webkit-scrollbar { display: none; }
+.brochure { position: relative; aspect-ratio: 1 / 1.414; overflow: hidden; background: var(--nuit); color: var(--blanc);
+  scroll-snap-align: start; container-type: inline-size; display: flex; flex-direction: column; align-items: center; text-align: center;
+  box-shadow: -26px 26px 46px -18px rgba(11, 24, 48, 0.34), -2px 2px 6px rgba(11, 24, 48, 0.08); transition: transform .4s ease, box-shadow .4s ease; }
+.brochure:hover { transform: translateY(-6px); box-shadow: -30px 34px 54px -18px rgba(11, 24, 48, 0.38), -2px 2px 6px rgba(11, 24, 48, 0.08); }
+.brochure-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.brochure:not(.image-seule):not(.a-venir)::before { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(11, 24, 48, 0.62) 0%, rgba(11, 24, 48, 0.48) 45%, rgba(11, 24, 48, 0.72) 100%); }
+.brochure-centre { position: relative; z-index: 2; margin-top: 19%; padding: 0 9cqi; display: flex; flex-direction: column; align-items: center; }
+.brochure h4 { color: var(--blanc); font-size: clamp(15px, 9cqi, 30px); font-weight: 300; line-height: 1.14; text-transform: uppercase; letter-spacing: 0.06em; }
+.brochure-coll { margin-top: 7cqi; font-size: clamp(8px, 3.4cqi, 11px); font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--glacier); }
+.brochure-marque { position: relative; z-index: 2; margin-top: auto; margin-bottom: 9cqi; display: flex; flex-direction: column; align-items: center; gap: 3cqi; }
+.brochure-marque img { height: clamp(22px, 12cqi, 44px); width: auto; }
+.brochure-marque span { font-size: clamp(7px, 3.2cqi, 11px); letter-spacing: 0.26em; text-transform: uppercase; }
+.brochure.a-venir { background: var(--ivoire); color: var(--marine); box-shadow: inset 0 0 0 1px var(--filet); }
+.brochure.a-venir:hover { transform: none; }
+.brochure.a-venir h4 { color: var(--marine); font-size: clamp(14px, 7cqi, 24px); margin-top: 5cqi; text-transform: none; letter-spacing: 0; }
+.brochure.a-venir .brochure-coll { color: var(--marine-vif); margin-top: 0; }
+.etagere-fleches { display: flex; justify-content: center; gap: 36px; margin-top: -8px; }
+.etagere-fleches[hidden] { display: none; }
+.etagere-fleches button { background: none; border: 0; font-size: 28px; line-height: 1; color: var(--marine); cursor: pointer; padding: 6px 10px; }
+.etagere-fleches button:disabled { color: var(--ardoise); opacity: .5; cursor: default; }
+@media (max-width: 960px) {
+  .etagere-piste { grid-auto-columns: calc((100% - 2 * 32px) / 3); gap: 32px; }
+  .filiere-entete { grid-template-columns: 1fr; row-gap: 12px; }
+  .filiere-entete h3 { font-size: 32px; }
+}
+@media (max-width: 620px) { .etagere-piste { grid-auto-columns: 62%; gap: 24px; padding: 32px 4px 44px 28px; margin-left: -28px; scroll-padding-left: 28px; } }
 
 /* ---------- photo du mandat et bureau ---------- */
 .photo-mandat { margin: 0; }

@@ -313,3 +313,8 @@ values ('2025-2026', 'Nantes', 'assets/img/mandats/2025-2026-nantes.webp', 'L''Ã
 on conflict (libelle, campus) do nothing;
 update public.mandats set photo_url = 'assets/img/mandats/2026-2027-paris.webp', legende = 'L''Ã©quipe de Paris, mandat 2026-2027'
 where libelle = '2026-2027' and campus = 'Paris' and photo_url is null;
+
+-- Premier cours Corporate (titre repris de l'espace membres)
+insert into public.cours (filiere, numero, titre, publie)
+select 'Corporate', 1, 'Le monde du Corporate Finance', true
+where not exists (select 1 from public.cours where filiere = 'Corporate' and numero = 1);

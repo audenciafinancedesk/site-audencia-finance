@@ -79,7 +79,9 @@ function heros(h, accueil) {
   // sinon la photo prend le relais. L'image sert d'affiche pendant le chargement.
   const video = h.video && fs.existsSync(path.join(SRC, h.video));
   const media = video
-    ? `<video autoplay muted loop playsinline preload="auto" poster="${h.image}" aria-hidden="true"><source src="${h.video}" type="video/mp4"></video>`
+    ? `<video autoplay muted loop playsinline preload="auto" poster="${h.affiche || h.image}" aria-hidden="true">${
+        h.videoMobile && fs.existsSync(path.join(SRC, h.videoMobile)) ? `<source src="${h.videoMobile}" type="video/mp4" media="(max-width: 760px)">` : ""
+      }<source src="${h.video}" type="video/mp4"></video>`
     : `<img src="${h.image}" alt="" fetchpriority="high" data-parallaxe="0.12">`;
   return `<section class="heros${accueil ? " accueil" : ""}${video ? " video-accueil" : ""}">
   <div class="image">${media}</div>

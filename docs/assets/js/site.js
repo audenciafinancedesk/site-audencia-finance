@@ -195,14 +195,14 @@
 
   // ------------------------------------------------------------------ actualités
   const IMAGES_CATEGORIE = {
-    "Vie de l'association": "assets/img/encre-libre/equipe.webp",
-    "Analyse de marché": "assets/img/encre-libre/marches.webp",
-    "Corporate finance": "assets/img/encre-libre/accord.webp",
-    Interview: "assets/img/encre-libre/entretien.webp",
-    Publication: "assets/img/encre-libre/lecture.webp",
+    "Vie de l'association": "assets/img/photos/atelier-etudiants.webp",
+    "Analyse de marché": "assets/img/photos/graphique-ecran.webp",
+    "Corporate finance": "assets/img/photos/dossier-deal.webp",
+    Interview: "assets/img/photos/micro-studio.webp",
+    Publication: "assets/img/photos/presse-economique.webp",
   };
   function carteActu(a) {
-    const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/encre-libre/lecture.webp";
+    const image = sur(a.image_url) || IMAGES_CATEGORIE[a.categorie] || "assets/img/photos/presse-economique.webp";
     return `<a class="carte actu reveler" href="article.html?slug=${encodeURIComponent(a.slug)}">
       <div class="vignette"><img src="${image}" alt="" loading="lazy"></div>
       <div class="corps-carte">

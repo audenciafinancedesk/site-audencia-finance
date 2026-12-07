@@ -10,7 +10,7 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 | La vidéo d'accueil est très réussie, mais le texte qui l'accompagne ne l'est pas : « autour d'un même projet » sonne creux. | Chapeau réécrit, concret : ce que fait l'AF et pour qui. | ✅ |
 | Le bouton « Nous rejoindre » vise les étudiants ; il doit viser les entreprises (ce sont elles qui financent). | Le bouton du haut mène à « Devenir partenaire ». Le bloc de recrutement étudiant est conservé plus bas. | ✅ |
 | Le bandeau bleu doit montrer nos atouts de visibilité (Instagram : 2 400 abonnés). L'année 2014 va dans une partie histoire, avec une frise. | Bandeau = audience (Instagram, LinkedIn, membres, campus). 2014 rejoint la frise de l'histoire. | ✅ |
-| Les trois images sous « Nos expertises » ne vont pas. | Nouvelles images et intitulés plus nets. | 🔄 |
+| Les trois images sous « Nos expertises » ne vont pas. | Nouvelles images et intitulés plus nets. | ✅ |
 | Événements : bien. Mais à partir de là, la page devient longue. | Page raccourcie : le bandeau des campus et la liste de l'agenda sont retirés (ils restent dans les menus). | ✅ |
 | L'image des liens (câbles) est parfaite. | Conservée. | ✅ |
 
@@ -21,9 +21,9 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 | Les liens « Découvrir » se répètent et sont laids sur téléphone. | Toute la carte devient cliquable, sans « Découvrir ». | ✅ |
 | La photo est parfaite (à remplacer plus tard par une photo Croissance Partners, à fournir). | Conservée en attendant. | ⏳ |
 | Le texte est erroné. | Réécrit à partir des faits de l'AF. | ✅ |
-| Corporate : très bien, sauf la photo. | Nouvelle photo. | 🔄 |
+| Corporate : très bien, sauf la photo. | Nouvelle photo. | ✅ |
 | Market : être plus précis, « formation au trading » ne fait pas sérieux. | Contenu reformulé : classes d'actifs, analyse de marché, construction de portefeuille, produits dérivés. Plus aucune mention de « concours de trading » non confirmée. | ✅ |
-| Les personnages dessinés font bas de gamme (« on n'est pas une mutuelle »). | Remplacés par des photos. | 🔄 |
+| Les personnages dessinés font bas de gamme (« on n'est pas une mutuelle »). | Remplacés par des photos sur tout le site (expertises, Market, Corporate, Carrières, association, images par défaut des articles). | ✅ |
 | Le texte « Nos équipes » n'est pas clair. | Réécrit. | ✅ |
 
 ## Partenaires
@@ -39,9 +39,9 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 | Retour | Décision | État |
 |---|---|---|
 | Renommer l'onglet. | « Carrières ». | ✅ |
-| La photo d'ouverture ne va pas. | Remplacée. | 🔄 |
+| La photo d'ouverture ne va pas. | Remplacée par un amphithéâtre lumineux, sans visage. | ✅ |
 | Il faut un espace où les entreprises partenaires déposent leurs offres de stage. | Formulaire de dépôt d'offre ; chaque offre est vérifiée dans l'admin avant publication. | ✅ |
-| Le reste est bien, mais les images restent à travailler. | Images revues. | 🔄 |
+| Le reste est bien, mais les images restent à travailler. | Images revues. | ✅ |
 
 ## L'association, équipes, campus, newsletter
 
@@ -62,3 +62,8 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 1. « Le truc d'Alix pour les recrutements » : il s'agit sans doute du bloc « Préparer sa carrière en finance » de l'accueil. Il est conservé ; à confirmer.
 2. Photo Croissance Partners pour les expertises : à déposer sur le Drive.
 3. Photos des campus en haute définition : à déposer sur le Drive.
+
+
+## Sources des photos ajoutées le 7 décembre
+
+Photos Unsplash (licence Unsplash, pas Unsplash+, vérifiée photo par photo) et deux photos de démonstration du Drive (Pexels) : analyses-financieres, presse-economique, micro-studio, dossier-deal, salle-panorama, graphique-ecran, amphi-lumiere, atelier-etudiants, reseautage, entretien-table, bureau-signature, bureau-marches, bureau-notes. Aucune image générée par IA.

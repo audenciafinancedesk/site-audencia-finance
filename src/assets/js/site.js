@@ -581,8 +581,8 @@
       <div class="etagere">
         <div class="etagere-piste" tabindex="0" aria-label="Cours de la filière ${echapper(t.titre)}">${liste.length ? liste.map(brochure).join("") : brochureAVenir(f)}</div>
         <div class="etagere-fleches" hidden>
-          <button type="button" class="precedent" aria-label="Cours précédents">←</button>
-          <button type="button" class="suivant" aria-label="Cours suivants">→</button>
+          <button type="button" class="precedent" aria-label="Cours précédents"><svg style="transform:scaleX(-1)" viewBox="0 0 20 10" width="26" height="13" aria-hidden="true"><path d="M0 5h18.5M14 .8 18.5 5 14 9.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button type="button" class="suivant" aria-label="Cours suivants"><svg viewBox="0 0 20 10" width="26" height="13" aria-hidden="true"><path d="M0 5h18.5M14 .8 18.5 5 14 9.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
         </div>
       </div>
     </section>`;
@@ -713,6 +713,38 @@
     if (objet && select && [...select.options].some((o) => o.value === objet)) select.value = objet;
   }
 
+  // ------------------------------------------------------------------ accueil : un geste de molette = un écran
+  // Sur grand écran seulement (mêmes conditions que le calage CSS). Le clavier et la barre de défilement
+  // restent gérés par le calage CSS ; les gestes du pavé tactile sont regroupés pour ne pas sauter d'écrans.
+  function ecranParEcran() {
+    if (document.body.dataset.page !== "index") return;
+    const grand = window.matchMedia("(min-width: 1025px) and (min-height: 640px)");
+    const entete = () => document.querySelector(".entete")?.offsetHeight || 0;
+    const reperes = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const pts = [0, ...[...document.querySelectorAll(".ecran, .lettre")].map((e) => Math.round(e.getBoundingClientRect().top + scrollY - entete())), max];
+      return [...new Set(pts.map((y) => Math.min(Math.max(0, y), max)))].sort((a, b) => a - b);
+    };
+    let verrou = 0, cumul = 0, dernier = 0;
+    window.addEventListener("wheel", (e) => {
+      if (!grand.matches || e.ctrlKey || document.body.classList.contains("menu-ouvert")) return;
+      e.preventDefault();
+      const maintenant = performance.now();
+      if (maintenant - dernier > 200) cumul = 0;
+      dernier = maintenant;
+      if (maintenant < verrou) return;
+      cumul += e.deltaY;
+      if (Math.abs(cumul) < 24) return;
+      const pts = reperes();
+      const y = scrollY;
+      const cible = cumul > 0 ? pts.find((p) => p > y + 4) : [...pts].reverse().find((p) => p < y - 4);
+      cumul = 0;
+      if (cible === undefined) return;
+      verrou = maintenant + 900;
+      window.scrollTo({ top: cible, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }, { passive: false });
+  }
+
   // ------------------------------------------------------------------ démarrage
   const RENDUS = {
     actualites: listeActualites, evenements: listeEvenements, offres: listeOffres, partenaires: listePartenaires,
@@ -736,6 +768,7 @@
     parallaxe();
     videoAccueil();
     carteReseau();
+    ecranParEcran();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

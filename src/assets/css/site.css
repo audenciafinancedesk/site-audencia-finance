@@ -73,7 +73,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .lien-fleche { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; letter-spacing: 0.16em;
   text-transform: uppercase; text-decoration: none; color: var(--marine-vif); }
-.lien-fleche::after { content: "→"; transition: transform .2s ease; letter-spacing: 0; }
+.lien-fleche::after { content: ""; width: 20px; height: 10px; flex: none; background: currentColor; -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; transition: transform .2s ease; }
 .lien-fleche:hover::after { transform: translateX(4px); }
 .sur-sombre .lien-fleche { color: var(--glacier); }
 
@@ -130,7 +130,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .panneau ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
 .panneau li a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(197, 208, 230, 0.2);
   text-decoration: none; color: var(--blanc); font-size: 18px; font-weight: 300; }
-.panneau li a::after { content: "→"; color: var(--glacier); opacity: 0; transform: translateX(-6px); transition: .2s; }
+.panneau li a::after { content: ""; width: 18px; height: 9px; background: var(--glacier); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; opacity: 0; transform: translateX(-6px); transition: .2s; }
 .panneau li a:hover::after, .panneau li a:focus-visible::after { opacity: 1; transform: none; }
 
 .bouton-menu { display: none; margin-left: auto; width: 48px; height: 48px; border: 0; background: none; cursor: pointer; position: relative; }
@@ -456,7 +456,7 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .pied .reseaux svg { width: 14px; height: 14px; fill: var(--glacier); }
 .pied .liens-forts { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .pied .liens-forts a { color: var(--blanc); font-size: 13px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; display: inline-flex; gap: 10px; align-items: center; }
-.pied .liens-forts a::after { content: "→"; color: var(--glacier); }
+.pied .liens-forts a::after { content: ""; display: inline-block; width: 18px; height: 9px; background: var(--glacier); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; }
 .pied .bas { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 16px 0 20px; font-size: 12.5px; color: var(--ardoise); }
 .pied .bas a:hover { color: var(--blanc); }
 .haut-de-page { margin-left: auto; width: 38px; height: 38px; border: 1px solid rgba(214, 235, 254, 0.4); display: grid; place-items: center; color: var(--glacier); font-size: 16px; }
@@ -510,7 +510,7 @@ a.carte:hover h3 { color: var(--marine-vif); }
 .brochure.a-venir .brochure-coll { color: var(--marine-vif); margin-top: 0; }
 .etagere-fleches { display: flex; justify-content: center; gap: 36px; margin-top: -8px; }
 .etagere-fleches[hidden] { display: none; }
-.etagere-fleches button { background: none; border: 0; font-size: 28px; line-height: 1; color: var(--marine); cursor: pointer; padding: 6px 10px; }
+.etagere-fleches button { background: none; border: 0; line-height: 0; color: var(--marine); cursor: pointer; padding: 10px; }
 .etagere-fleches button:disabled { color: var(--ardoise); opacity: .5; cursor: default; }
 @media (max-width: 960px) {
   .etagere-piste { grid-auto-columns: calc((100% - 2 * 32px) / 3); gap: 32px; }
@@ -756,7 +756,7 @@ img[src*="encre-libre"] { object-fit: contain !important; }
 /* ---------- duo entièrement cliquable (sans « Découvrir ») ---------- */
 a.duo-lien { color: inherit; text-decoration: none; }
 a.duo-lien h2 { transition: color .2s; }
-a.duo-lien h2::after { content: "→"; display: inline-block; margin-left: 14px; font-size: .7em; color: var(--marine-vif); transition: transform .2s; }
+a.duo-lien h2::after { content: ""; display: inline-block; width: 26px; height: 13px; margin-left: 16px; vertical-align: middle; background: var(--marine-vif); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; transition: transform .2s; }
 a.duo-lien:hover h2 { color: var(--marine-vif); }
 a.duo-lien:hover h2::after { transform: translateX(6px); }
 a.duo-lien .media img { transition: transform .6s; }
@@ -779,3 +779,132 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
   .croissance li::before { top: 8px; }
   .croissance .annee { position: static; display: block; font-size: 22px; margin-bottom: 6px; }
 }
+
+/* =====================================================================
+   ACCUEIL EN ÉCRANS PLEINE PAGE
+   Une idée par écran. Sur ordinateur, le défilement se cale écran par écran ;
+   sur tablette et téléphone, les écrans redeviennent des sections qui défilent.
+   ===================================================================== */
+:root { --fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 5h18.5M14 .8 18.5 5 14 9.2' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E"); }
+:root { --ecran: max(640px, calc(100svh - var(--entete))); --marge-g: max(var(--gouttiere), calc((100vw - var(--largeur)) / 2 + var(--gouttiere))); }
+.insecable { white-space: nowrap; }
+
+/* héros : texte à gauche, accès rapides à droite */
+.heros.accueil .conteneur { min-height: max(560px, calc(100svh - var(--entete) - var(--barre))); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 64px; align-content: end; padding-bottom: 88px; }
+.heros.accueil .conteneur > * { grid-column: 1; }
+.heros.accueil .teasers { grid-column: 2; grid-row: 1 / span 6; align-self: end; margin: 0; max-width: none; display: grid; grid-template-columns: 1fr; gap: 20px; background: none; }
+.heros.accueil .teaser { background: none; backdrop-filter: none; padding: 4px 0 4px 22px; min-height: 0; border-left: 2px solid var(--glacier); }
+.heros.accueil .teaser strong { font-size: 17px; font-weight: 400; }
+.heros.accueil .teaser strong::after { content: ""; display: block; width: 22px; height: 11px; margin-top: 10px; background: var(--glacier); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; transition: transform .2s; }
+.heros.accueil .teaser:hover strong::after { transform: translateX(6px); }
+
+.ecran { position: relative; min-height: var(--ecran); overflow: hidden; }
+.ecran h2 { font-weight: 300; font-size: clamp(32px, 2.9vw, 44px); line-height: 1.15; color: var(--nuit); margin: 0; }
+.ecran .surtitre { margin-bottom: 18px; }
+.ecran-texte p, .ecran-carte p { margin: 24px 0 0; color: var(--encre-2); max-width: 44ch; }
+.ecran .bouton { margin-top: 36px; }
+.ecran-photo { position: absolute; inset: 0; }
+.ecran-photo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 1. chiffres : un chiffre phare, trois chiffres reliés par des filets */
+.ecran-chiffres { display: grid; grid-template-columns: 58fr 42fr; align-items: stretch; background: var(--blanc); }
+.chiffre-phare { background: var(--nuit); color: var(--blanc); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px var(--gouttiere); }
+.chiffre-phare .nombre { margin: 0; font-weight: 300; font-size: clamp(110px, 13vw, 200px); line-height: .9; letter-spacing: -0.02em; color: var(--glacier); }
+.chiffre-phare .legende { margin: 28px 0 0; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brume); }
+.chiffres-relies { list-style: none; margin: 0; padding: 0 var(--marge-g) 0 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(40px, 7vh, 72px); }
+.chiffres-relies li { position: relative; padding-left: clamp(88px, 9vw, 140px); display: grid; gap: 10px; }
+.chiffres-relies li::before { content: ""; position: absolute; left: -64px; width: calc(clamp(88px, 9vw, 140px) + 64px - 28px); top: 34px; height: 1px; background: var(--marine-vif); }
+.chiffres-relies .nombre { font-weight: 300; font-size: clamp(48px, 4.6vw, 68px); line-height: 1; color: var(--marine); }
+.chiffres-relies .unite { font-size: .5em; margin-left: 4px; }
+.chiffres-relies .legende { font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--encre-2); }
+
+/* 2. filières : texte à gauche, trois tuiles portrait */
+.ecran-filieres { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: var(--blanc); }
+.ecran-filieres .ecran-texte { align-self: center; padding: 80px 56px 80px var(--marge-g); }
+.tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tuile { position: relative; display: block; overflow: hidden; color: var(--blanc); text-decoration: none; background: var(--nuit); }
+.tuile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.tuile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 24, 48, 0) 38%, rgba(11, 24, 48, 0.82) 100%); transition: background .4s; }
+.tuile-vive::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--marine-vif); mix-blend-mode: multiply; opacity: .85; pointer-events: none; }
+.tuile-titre { position: absolute; z-index: 2; left: 28px; right: 20px; bottom: 72px; font-size: clamp(19px, 1.75vw, 28px); font-weight: 300; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.tuile-fleche { position: absolute; z-index: 2; left: 28px; bottom: 34px; width: 28px; height: 14px; }
+.tuile-fleche::before { content: ""; display: block; width: 28px; height: 14px; background: var(--glacier); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; transition: transform .25s; }
+.tuile:hover img { transform: scale(1.04); }
+.tuile:hover .tuile-fleche::before { transform: translateX(8px); }
+.tuile:focus-visible { outline: 2px solid var(--glacier); outline-offset: -6px; }
+
+/* 3. partenaires : photo pleine largeur, carte de texte, noms des partenaires sur la photo */
+.ecran-partenaires { display: flex; align-items: center; background: var(--nuit); }
+.ecran-partenaires .ecran-photo { left: 24%; }
+.ecran-partenaires .ecran-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 24, 48, .25), rgba(11, 24, 48, 0) 40%, rgba(11, 24, 48, .45)); }
+.noms-partenaires { position: absolute; z-index: 1; right: var(--marge-g); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; text-align: left; }
+.noms-partenaires li { font-size: clamp(24px, 2.4vw, 36px); font-weight: 300; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: var(--glacier); text-shadow: 0 1px 24px rgba(11, 24, 48, .45); }
+.ecran-carte { position: relative; z-index: 2; margin-left: var(--marge-g); width: min(480px, 40vw); background: var(--blanc); padding: 56px 52px; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .55); }
+
+/* 4. mission : photo à gauche, texte et citation à droite */
+.ecran-mission { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); background: var(--ivoire); }
+.ecran-mission .ecran-photo { position: relative; inset: auto; }
+.ecran-mission .ecran-texte { align-self: center; padding: 72px var(--marge-g) 72px 80px; }
+.citation { margin: 36px 0 0; padding: 4px 0 4px 26px; border-left: 2px solid var(--marine-vif); }
+.citation p { margin: 0 !important; font-size: 20px; font-weight: 300; line-height: 1.5; color: var(--marine) !important; }
+.citation p::before { content: "« "; } .citation p::after { content: " »"; }
+.citation footer { margin-top: 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ardoise); }
+
+/* 5. carrières : texte à gauche, mosaïque de visages décalée */
+.ecran-talents { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; background: var(--blanc); }
+.ecran-talents .ecran-texte { padding: 80px 48px 80px var(--marge-g); }
+.mosaique { display: flex; gap: 24px; justify-content: center; height: var(--ecran); align-items: center; }
+.mosaique-colonne { display: grid; gap: 24px; width: clamp(160px, min(14vw, 24vh), 220px); }
+.mosaique-colonne:last-child { transform: translateY(14%); }
+.mosaique-colonne:first-child { transform: translateY(-4%); }
+.mosaique img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; box-shadow: -18px 18px 40px -22px rgba(11, 24, 48, .45); }
+
+/* 6. actualités */
+.ecran-actualites { display: flex; align-items: center; padding: 72px 0; background: var(--ivoire); }
+.ecran-actualites .conteneur { width: 100%; }
+
+/* défilement écran par écran, sur grand écran seulement */
+@media (min-width: 1025px) and (min-height: 640px) {
+  html:has(body[data-page="index"]) { scroll-snap-type: y mandatory; scroll-padding-top: var(--entete); }
+  body[data-page="index"] .heros.accueil { scroll-snap-align: end; }
+  body[data-page="index"] .ecran, body[data-page="index"] .lettre { scroll-snap-align: start; }
+  body[data-page="index"] #pied { scroll-snap-align: end; }
+  body[data-page="index"] .lettre { min-height: var(--ecran); display: flex; align-items: center; }
+  body[data-page="index"] .lettre .conteneur { width: 100%; }
+}
+
+/* tablette et téléphone */
+@media (max-width: 1024px) {
+  .ecran { min-height: 0; }
+  .heros.accueil .conteneur { grid-template-columns: 1fr; }
+  .heros.accueil .teasers { grid-column: 1; grid-row: auto; margin-top: 40px; }
+  .ecran-chiffres, .ecran-filieres, .ecran-mission, .ecran-talents { grid-template-columns: 1fr; }
+  .chiffre-phare { padding: 72px var(--gouttiere); }
+  .chiffres-relies { padding: 56px var(--gouttiere); gap: 36px; }
+  .chiffres-relies li { padding-left: 56px; }
+  .chiffres-relies li::before { left: 0; width: 36px; }
+  .ecran-filieres .ecran-texte, .ecran-talents .ecran-texte { padding: 72px var(--gouttiere) 48px; }
+  .tuiles { height: 440px; }
+  .ecran-partenaires { display: block; }
+  .ecran-partenaires .ecran-photo { position: relative; left: 0; height: 360px; }
+  .noms-partenaires { right: auto; left: var(--gouttiere); top: 44%; }
+  .ecran-carte { width: auto; margin: -64px var(--gouttiere) 56px; padding: 40px 28px; }
+  .ecran-mission .ecran-photo { height: 300px; }
+  .ecran-mission .ecran-texte { padding: 56px var(--gouttiere) 72px; }
+  .mosaique { height: auto; padding: 0 var(--gouttiere) 96px; }
+}
+@media (max-width: 620px) {
+  .tuiles { grid-template-columns: 1fr; height: auto; }
+  .tuile { height: 220px; }
+  .tuile-titre { bottom: 56px; }
+  .noms-partenaires li { font-size: 20px; }
+  .mosaique-colonne { width: 42vw; gap: 14px; }
+  .mosaique { gap: 14px; }
+}
+
+/* surfaces du navigateur aux couleurs de l'AF */
+::selection { background: var(--glacier); color: var(--nuit); }
+.sur-sombre ::selection, .heros ::selection, .fond-nuit ::selection { background: var(--marine-vif); color: var(--blanc); }
+html { accent-color: var(--marine-vif); caret-color: var(--marine-vif); scrollbar-color: var(--ardoise) var(--ivoire); }
+:focus-visible { outline: 2px solid var(--marine-vif); outline-offset: 3px; }
+.sur-sombre :focus-visible, .heros :focus-visible { outline-color: var(--glacier); }

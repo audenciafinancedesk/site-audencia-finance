@@ -35,3 +35,23 @@ Principes adaptés du skill « frontend-design » d'Anthropic (github.com/anthro
 - Des cartes identiques à la chaîne, des « Découvrir » répétés, des chiffres sans source.
 - Une animation sur chaque section.
 - Des pages qui s'allongent : chaque section doit justifier sa place.
+
+## L'humain d'abord (retour du 7 décembre au soir)
+
+Le responsable trouve que le site « manque d'humanisme ». Sur le site de référence, l'humain passe par des visages : tuiles d'expertise en portrait, mosaïque de collaborateurs, deux personnes en conversation. Règles qui en découlent :
+
+- Chaque grand écran de l'accueil montre au moins une personne, sauf l'écran des chiffres et celui de la mission (les câbles, que le responsable trouve parfaits).
+- Les vraies photos de l'AF passent avant tout : compte Instagram @audencia_finance, dossier Drive de photos, portraits des membres. Les portraits libres de droits ne servent qu'à l'ambiance, sans nom ni légende, et sont remplacés dès que les vraies photos arrivent.
+- Aucune citation attribuée à une personne qui ne l'a pas dite. Une citation sans source réelle est signée par une instance (« Le bureau d'Audencia Finance ») et validée par le responsable.
+- L'accueil est une suite d'écrans pleine page (une idée par écran) : sur ordinateur, un geste de molette fait passer à l'écran suivant ; sur tablette et téléphone, les écrans redeviennent des sections.
+
+## Plancher de finition
+
+Adapté de la compétence « Impeccable » (pbakaus/impeccable, licence Apache 2.0), pour ce qui ne contredit pas la charte AF :
+
+- Les flèches et pictogrammes sont dessinés (masque SVG `--fleche`), jamais des caractères Unicode.
+- Les surfaces du navigateur portent la charte : sélection de texte, curseur, anneau de focus, barre de défilement.
+- Plus d'espace au-dessus d'un titre qu'en dessous ; groupes serrés, séparations généreuses.
+- Mesure du texte courant entre 65 et 75 caractères ; titres équilibrés.
+- Un seul moment de mouvement par écran, jamais la même entrée sur toutes les sections.
+- Vérifier contraste (4,5:1 pour le texte), états (survol, focus, vide, erreur) et rendu réel à 1440 px et 390 px avant de livrer.

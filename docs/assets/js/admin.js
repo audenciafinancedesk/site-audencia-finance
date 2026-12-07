@@ -68,7 +68,8 @@
       ],
     },
     offres: {
-      titre: "Offres", tri: ["created_at", false], colonnes: ["titre", "entreprise", "contrat"],
+      titre: "Offres", tri: ["created_at", false], colonnes: ["titre", "entreprise", "contrat"], contacts: true,
+      aide: "Les offres déposées par les entreprises (page « Déposer une offre ») arrivent en brouillon, avec le contact de l'entreprise. Relisez-les, puis publiez-les.",
       champs: [
         ["titre", "Intitulé", "texte", { requis: true }], ["entreprise", "Entreprise", "texte", { requis: true }],
         ["contrat", "Contrat", "choix", { options: ["Stage", "Alternance", "CDI", "CDD", "VIE", "Job étudiant"] }],
@@ -87,7 +88,7 @@
       ],
     },
   };
-  const ONGLETS = [...Object.entries(TABLES).map(([k, t]) => [k, t.titre]), ["messages", "Messages"], ["newsletter", "Lettre d'information"], ["admins", "Administrateurs"]];
+  const ONGLETS = [...Object.entries(TABLES).map(([k, t]) => [k, t.titre]), ["messages", "Messages"], ["newsletter", "Newsletter"], ["admins", "Administrateurs"]];
   let onglet = location.hash.slice(1) || "actualites";
 
   // ------------------------------------------------------------------ outils
@@ -206,8 +207,15 @@
     if (error) return ($("#liste").innerHTML = `<p class="vide">${echapper(traduire(error))}</p>`);
     if (!data.length) return ($("#liste").innerHTML = `<p class="vide">Aucun élément pour le moment.</p>`);
     const types = Object.fromEntries(t.champs.map(([c, , ty]) => [c, ty]));
-    $("#liste").innerHTML = `<table class="admin-table"><thead><tr>${t.colonnes.map((c) => `<th>${echapper((t.champs.find((x) => x[0] === c) || [c, c])[1])}</th>`).join("")}<th>Statut</th><th></th></tr></thead>
-      <tbody>${data.map((r) => `<tr>${t.colonnes.map((c) => `<td>${lisible(r[c], types[c])}</td>`).join("")}
+    // Offres déposées par une entreprise : contact visible des seuls administrateurs
+    let contacts = {};
+    if (t.contacts) {
+      const { data: cs } = await db.from("offres_contacts").select("offre_id,nom,email");
+      contacts = Object.fromEntries((cs || []).map((c) => [c.offre_id, c]));
+    }
+    const contact = (r) => contacts[r.id] ? `<td>${echapper(contacts[r.id].nom)}<br><a href="mailto:${echapper(contacts[r.id].email)}">${echapper(contacts[r.id].email)}</a></td>` : "<td>—</td>";
+    $("#liste").innerHTML = `<table class="admin-table"><thead><tr>${t.colonnes.map((c) => `<th>${echapper((t.champs.find((x) => x[0] === c) || [c, c])[1])}</th>`).join("")}${t.contacts ? "<th>Déposée par</th>" : ""}<th>Statut</th><th></th></tr></thead>
+      <tbody>${data.map((r) => `<tr>${t.colonnes.map((c) => `<td>${lisible(r[c], types[c])}</td>`).join("")}${t.contacts ? contact(r) : ""}
         <td>${"publie" in r ? (r.publie ? '<span class="etat en-ligne">En ligne</span>' : '<span class="etat brouillon">Brouillon</span>') : ""}</td>
         <td class="actions"><button class="lien" data-modifier="${r.id}">Modifier</button>
           ${"publie" in r ? `<button class="lien" data-basculer="${r.id}">${r.publie ? "Dépublier" : "Publier"}</button>` : ""}
@@ -356,10 +364,10 @@
     });
   }
 
-  // ------------------------------------------------------------------ lettre d'information
+  // ------------------------------------------------------------------ newsletter
   async function vueNewsletter() {
     const zone = $("#zone");
-    zone.innerHTML = `<div class="admin-haut"><h1>Lettre d'information</h1><button class="bouton" type="button" id="exporter">Exporter (CSV)</button></div><div id="liste"><p class="chargement">Chargement…</p></div>`;
+    zone.innerHTML = `<div class="admin-haut"><h1>Newsletter</h1><button class="bouton" type="button" id="exporter">Exporter (CSV)</button></div><div id="liste"><p class="chargement">Chargement…</p></div>`;
     const { data, error } = await db.from("newsletter").select("*").order("created_at", { ascending: false });
     if (error) return ($("#liste").innerHTML = `<p class="vide">${echapper(traduire(error))}</p>`);
     $("#exporter").addEventListener("click", () => {

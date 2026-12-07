@@ -1,0 +1,40 @@
+<!-- {"titre": "Déposer une offre", "rubrique": "talents", "description": "Entreprises : diffusez vos offres de stage et d'alternance en finance auprès des membres d'Audencia Finance, à Nantes et à Paris.",
+  "heros": {"image": "assets/img/photos/couloir.webp", "surtitre": "Carrières | Entreprises",
+    "titre": "Déposer une offre",
+    "chapeau": "Stage, alternance ou premier emploi en finance : décrivez votre offre, nous la relisons puis la publions auprès de nos membres, à Nantes et à Paris."}} -->
+
+<section class="section">
+  <div class="conteneur depot-offre">
+    <aside class="reveler">
+      <span class="surtitre">Comment ça marche</span>
+      <ol class="etapes">
+        <li><h3>Vous déposez l'offre</h3><p>Quelques informations suffisent : le poste, le contrat, le lieu et le lien pour postuler.</p></li>
+        <li><h3>Nous la relisons</h3><p>L'équipe vérifie l'offre et vous contacte si une précision manque.</p></li>
+        <li><h3>Elle est publiée</h3><p>L'offre apparaît sur notre site et peut être relayée auprès de nos membres.</p></li>
+      </ol>
+    </aside>
+    <div class="reveler">
+      <span class="surtitre">Formulaire</span><h2 class="titre-section">Votre offre</h2><span class="trait"></span>
+      <form class="formulaire" data-formulaire="offre" novalidate style="margin-top:40px">
+        <label class="plein">Intitulé du poste<input name="titre" type="text" required minlength="3" maxlength="160" placeholder="Ex. Stage analyste M&amp;A"></label>
+        <label>Entreprise<input name="entreprise" type="text" autocomplete="organization" required minlength="2" maxlength="120"></label>
+        <label>Contrat
+          <select name="contrat" required><option>Stage</option><option>Alternance</option><option>CDI</option><option>CDD</option><option>VIE</option><option>Job étudiant</option></select>
+        </label>
+        <label>Métier
+          <select name="domaine" required><option>Corporate finance</option><option>Marchés financiers</option><option>Private equity</option><option>Audit et Transaction Services</option><option>Gestion d'actifs</option><option>Autre</option></select>
+        </label>
+        <label>Ville<input name="ville" type="text" maxlength="120" placeholder="Ex. Paris"></label>
+        <label>Début<input name="debut" type="text" maxlength="120" placeholder="Ex. janvier 2027"></label>
+        <label>Lien pour postuler<input name="lien" type="url" maxlength="500" placeholder="https://…"></label>
+        <label class="plein">Description<textarea name="description" maxlength="4000" placeholder="Missions, profil recherché, durée…"></textarea></label>
+        <label>Votre nom<input name="contact_nom" type="text" autocomplete="name" required minlength="2" maxlength="120"></label>
+        <label>Votre adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <div class="pot-de-miel" aria-hidden="true"><label>Site web<input name="site_web" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="plein consentement"><input type="checkbox" name="accord" required> <span>J'accepte qu'Audencia Finance utilise ces informations pour publier l'offre et me recontacter. Mon adresse n'est pas publiée. <a href="confidentialite.html">En savoir plus</a></span></label>
+        <div class="plein"><button class="bouton" type="submit">Envoyer l'offre</button></div>
+        <p class="retour plein" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>

@@ -3,7 +3,7 @@
    - apparition des blocs au défilement, année du pied de page ;
    - lecture des contenus publiés dans Supabase (actualités, événements, offres, partenaires,
      bureau, cours, assemblées générales) : chaque bloc à remplir porte data-liste="…" ;
-   - formulaires (lettre d'information, contact). */
+   - formulaires (newsletter, contact, dépôt d'offre). */
 (function () {
   "use strict";
 
@@ -345,7 +345,7 @@
     if (error) return erreurChargement(el);
     if (!data?.length) {
       return message(el, periode === "passes" ? "Les événements passés apparaîtront ici." :
-        `Le programme des prochains événements sera publié très bientôt. Inscrivez-vous à la lettre d'information pour être prévenu.`);
+        `Le programme des prochains événements sera publié très bientôt. Inscrivez-vous à la newsletter pour être prévenu.`);
     }
     el.innerHTML = data.map((e) => ligneEvenement(e, periode === "passes")).join("");
     reveler(el);
@@ -434,7 +434,7 @@
     "Événements": "Conférences, visites, études de cas et concours : il construit le programme de l'année.",
     "Démarchage": "Il noue les relations avec les entreprises, les intervenants et les partenaires.",
     "Communication": "Réseaux sociaux, affiches, photos : il fait connaître l'association et ses rendez-vous.",
-    "Expertise": "Cours, articles, analyses, lettre d'information : il produit le contenu financier de l'AF.",
+    "Expertise": "Cours, articles, analyses, newsletter : il produit le contenu financier de l'AF.",
   };
   function personne(m) {
     const photo = sur(m.photo_url);
@@ -670,7 +670,20 @@
             const { error } = await db.rpc("inscrire_newsletter", { p_email: email, p_prenom: d.prenom || null });
             if (error) throw error;
             form.reset();
-            retour(form, "C'est noté : vous recevrez notre prochaine lettre.", true);
+            retour(form, "C'est noté : vous recevrez notre prochaine newsletter.", true);
+          } else if (form.dataset.formulaire === "offre") {
+            if (!form.querySelector('[name="accord"]')?.checked) throw new Error("accord");
+            const lien = String(d.lien || "").trim();
+            if (lien && !/^https?:\/\/\S+$/i.test(lien)) throw new Error("lien");
+            const { error } = await db.rpc("deposer_offre", {
+              p_titre: String(d.titre || "").trim(), p_entreprise: String(d.entreprise || "").trim(),
+              p_contrat: d.contrat, p_domaine: d.domaine, p_ville: d.ville || null, p_debut: d.debut || null,
+              p_description: d.description || null, p_lien: lien || null,
+              p_contact_nom: String(d.contact_nom || "").trim(), p_contact_email: email,
+            });
+            if (error) throw error;
+            form.reset();
+            retour(form, "Merci, votre offre est bien reçue. Nous la relisons, puis elle sera publiée sur le site.", true);
           } else {
             if (String(d.message || "").trim().length < 10) throw new Error("court");
             if (!form.querySelector('[name="accord"]')?.checked) throw new Error("accord");
@@ -685,6 +698,8 @@
         } catch (err) {
           const m = err?.message === "court" ? "Votre message doit faire au moins 10 caractères."
             : err?.message === "accord" ? "Merci d'accepter l'utilisation de vos données pour traiter votre demande."
+            : err?.message === "lien" ? "Le lien pour postuler doit commencer par https://."
+            : /trop de depots/.test(err?.message || "") ? "Plusieurs offres viennent d'être déposées. Réessayez plus tard ou écrivez-nous."
             : "L'envoi n'a pas abouti. Vérifiez les champs, puis réessayez.";
           retour(form, m, false);
         } finally {

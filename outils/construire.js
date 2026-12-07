@@ -6,7 +6,7 @@
    Chaque page de src/pages/ commence par un commentaire JSON :
      <!-- { "titre": "…", "description": "…", "rubrique": "association",
             "heros": { "image": "assets/img/photos/x.webp", "surtitre": "A | B", "titre": "…", "chapeau": "…" } } -->
-   Le script ajoute l'en-tête (barre utilitaire, menu), le fil d'Ariane, la lettre d'information et le pied de page,
+   Le script ajoute l'en-tête (barre utilitaire, menu), le fil d'Ariane, la newsletter et le pied de page,
    copie src/assets/ et produit le plan du site (sitemap.xml) et config.js (adresse Supabase). */
 "use strict";
 const fs = require("fs");
@@ -110,14 +110,22 @@ function fil(meta) {
 function lettre() {
   return `<section class="lettre" aria-labelledby="titre-lettre">
   <div class="conteneur">
-    <div><span class="surtitre">Lettre d'information</span><h2 id="titre-lettre">Recevez nos analyses et nos prochains rendez-vous</h2></div>
+    <div class="lettre-texte">
+      <span class="surtitre">Newsletter | Chaque semaine</span>
+      <h2 id="titre-lettre">La finance de la semaine, en cinq minutes</h2>
+      <ul class="lettre-sommaire">
+        <li><strong>3</strong><span>actualités clés des marchés et des entreprises</span></li>
+        <li><strong>1</strong><span>chiffre de la semaine, expliqué</span></li>
+        <li><strong>1</strong><span>notion de finance rendue simple</span></li>
+      </ul>
+    </div>
     <form data-formulaire="newsletter" novalidate>
       <label class="visuellement-cache" for="lettre-prenom">Prénom</label>
       <input id="lettre-prenom" name="prenom" type="text" placeholder="Prénom" autocomplete="given-name">
       <label class="visuellement-cache" for="lettre-email">Adresse e-mail</label>
       <input id="lettre-email" name="email" type="email" placeholder="Adresse e-mail" autocomplete="email" required>
-      <button class="bouton" type="submit">S'inscrire</button>
-      <p class="consentement">En vous inscrivant, vous acceptez de recevoir la lettre d'Audencia Finance. Désinscription à tout moment. <a href="confidentialite.html">Données personnelles</a>.</p>
+      <button class="bouton plein" type="submit">S'inscrire à la newsletter</button>
+      <p class="consentement">Gratuite, un envoi par semaine, désinscription en un clic. <a href="confidentialite.html">Données personnelles</a>.</p>
       <p class="retour" role="status"></p>
     </form>
   </div>

@@ -329,3 +329,49 @@ select v.* from (values
   ('Training You', 'Entreprise', 'assets/img/partenaires/training-you.png', null, 40, true)
 ) as v(nom, categorie, logo_url, site, ordre, publie)
 where not exists (select 1 from public.partenaires p where p.nom = v.nom);
+
+-- ------------------------------------------------------------------ Dépôt d'offres par les entreprises
+-- L'offre arrive non publiée (deposee = true) ; le contact de l'entreprise est lisible par les seuls administrateurs.
+alter table public.offres add column if not exists deposee boolean not null default false;
+
+create table if not exists public.offres_contacts (
+  offre_id   uuid primary key references public.offres (id) on delete cascade,
+  nom        text not null check (length(nom) between 2 and 120),
+  email      text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and length(email) <= 200),
+  created_at timestamptz not null default now()
+);
+alter table public.offres_contacts enable row level security;
+drop policy if exists admin_gere on public.offres_contacts;
+create policy admin_gere on public.offres_contacts for all to authenticated
+  using (public.est_admin()) with check (public.est_admin());
+
+create or replace function public.deposer_offre(
+  p_titre text, p_entreprise text, p_contrat text, p_domaine text,
+  p_ville text, p_debut text, p_description text, p_lien text,
+  p_contact_nom text, p_contact_email text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid;
+  v_email text := lower(trim(coalesce(p_contact_email, '')));
+  v_lien text := nullif(trim(coalesce(p_lien, '')), '');
+begin
+  if length(trim(coalesce(p_titre, ''))) not between 3 and 160 then raise exception 'titre invalide'; end if;
+  if length(trim(coalesce(p_entreprise, ''))) not between 2 and 120 then raise exception 'entreprise invalide'; end if;
+  if length(coalesce(p_ville, '')) > 120 or length(coalesce(p_debut, '')) > 120 then raise exception 'champ trop long'; end if;
+  if length(coalesce(p_description, '')) > 4000 then raise exception 'description trop longue'; end if;
+  if v_lien is not null and (v_lien !~* '^https?://[^\s]+$' or length(v_lien) > 500) then raise exception 'lien invalide'; end if;
+  if (select count(*) from offres_contacts where email = v_email and created_at > now() - interval '1 day') >= 5 then
+    raise exception 'trop de depots';
+  end if;
+  if (select count(*) from offres where deposee and not publie and created_at > now() - interval '1 hour') >= 30 then
+    raise exception 'trop de depots';
+  end if;
+  insert into offres (titre, entreprise, contrat, domaine, ville, debut, description, lien, publie, deposee)
+  values (trim(p_titre), trim(p_entreprise), p_contrat, p_domaine,
+          nullif(trim(coalesce(p_ville, '')), ''), nullif(trim(coalesce(p_debut, '')), ''),
+          nullif(trim(coalesce(p_description, '')), ''), v_lien, false, true)
+  returning id into v_id;
+  insert into offres_contacts (offre_id, nom, email) values (v_id, trim(coalesce(p_contact_nom, '')), v_email);
+end $$;
+revoke execute on function public.deposer_offre(text, text, text, text, text, text, text, text, text, text) from public;
+grant execute on function public.deposer_offre(text, text, text, text, text, text, text, text, text, text) to anon, authenticated;

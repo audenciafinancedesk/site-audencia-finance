@@ -66,11 +66,11 @@
         </div>
       </li>
       <li class="">
-        <button class="onglet" type="button" aria-expanded="false" aria-controls="panneau-talents">Talents</button>
+        <button class="onglet" type="button" aria-expanded="false" aria-controls="panneau-talents">Carrières</button>
         <div class="panneau" id="panneau-talents">
           <div class="conteneur">
-            <div><h2>Talents</h2><p>Rejoindre l'association, préparer sa carrière et trouver son stage ou son alternance en finance.</p><a class="lien-fleche" href="talents.html">Découvrir</a></div>
-            <ul><li><a href="talents.html">Rejoindre l'AF</a></li><li><a href="offres.html">Offres de stage et d'alternance</a></li><li><a href="talents.html#carriere">Préparer sa carrière</a></li></ul>
+            <div><h2>Carrières</h2><p>Rejoindre l'association, préparer sa carrière et trouver son stage ou son alternance en finance.</p><a class="lien-fleche" href="talents.html">Découvrir</a></div>
+            <ul><li><a href="talents.html">Rejoindre l'AF</a></li><li><a href="talents.html#carriere">Préparer sa carrière</a></li><li><a href="offres.html">Offres de stage et d'alternance</a></li><li><a href="deposer-une-offre.html">Entreprises : déposer une offre</a></li></ul>
           </div>
         </div>
       </li>
@@ -106,8 +106,8 @@
     <details><summary>Partenaires</summary>
       <ul><li><a href="partenaires.html">Découvrir : Partenaires</a></li><li><a href="partenaires.html">Nos partenaires</a></li><li><a href="partenaires.html#devenir-partenaire">Devenir partenaire</a></li></ul>
     </details>
-    <details><summary>Talents</summary>
-      <ul><li><a href="talents.html">Découvrir : Talents</a></li><li><a href="talents.html">Rejoindre l'AF</a></li><li><a href="offres.html">Offres de stage et d'alternance</a></li><li><a href="talents.html#carriere">Préparer sa carrière</a></li></ul>
+    <details><summary>Carrières</summary>
+      <ul><li><a href="talents.html">Découvrir : Carrières</a></li><li><a href="talents.html">Rejoindre l'AF</a></li><li><a href="talents.html#carriere">Préparer sa carrière</a></li><li><a href="offres.html">Offres de stage et d'alternance</a></li><li><a href="deposer-une-offre.html">Entreprises : déposer une offre</a></li></ul>
     </details>
     <details><summary>Actualités</summary>
       <ul><li><a href="actualites.html">Découvrir : Actualités</a></li><li><a href="actualites.html">Toutes les actualités</a></li><li><a href="actualites.html?categorie=Analyse+de+march%C3%A9">Analyses de marché</a></li><li><a href="actualites.html?categorie=Interview">Interviews</a></li><li><a href="evenements.html">Événements</a></li></ul>
@@ -140,14 +140,22 @@
 </main>
 <section class="lettre" aria-labelledby="titre-lettre">
   <div class="conteneur">
-    <div><span class="surtitre">Lettre d'information</span><h2 id="titre-lettre">Recevez nos analyses et nos prochains rendez-vous</h2></div>
+    <div class="lettre-texte">
+      <span class="surtitre">Newsletter | Chaque semaine</span>
+      <h2 id="titre-lettre">La finance de la semaine, en cinq minutes</h2>
+      <ul class="lettre-sommaire">
+        <li><strong>3</strong><span>actualités clés des marchés et des entreprises</span></li>
+        <li><strong>1</strong><span>chiffre de la semaine, expliqué</span></li>
+        <li><strong>1</strong><span>notion de finance rendue simple</span></li>
+      </ul>
+    </div>
     <form data-formulaire="newsletter" novalidate>
       <label class="visuellement-cache" for="lettre-prenom">Prénom</label>
       <input id="lettre-prenom" name="prenom" type="text" placeholder="Prénom" autocomplete="given-name">
       <label class="visuellement-cache" for="lettre-email">Adresse e-mail</label>
       <input id="lettre-email" name="email" type="email" placeholder="Adresse e-mail" autocomplete="email" required>
-      <button class="bouton" type="submit">S'inscrire</button>
-      <p class="consentement">En vous inscrivant, vous acceptez de recevoir la lettre d'Audencia Finance. Désinscription à tout moment. <a href="confidentialite.html">Données personnelles</a>.</p>
+      <button class="bouton plein" type="submit">S'inscrire à la newsletter</button>
+      <p class="consentement">Gratuite, un envoi par semaine, désinscription en un clic. <a href="confidentialite.html">Données personnelles</a>.</p>
       <p class="retour" role="status"></p>
     </form>
   </div>

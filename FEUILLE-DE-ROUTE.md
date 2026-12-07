@@ -1,0 +1,64 @@
+# Site Audencia Finance : feuille de route
+
+Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce qui est demandé, ce qui a été décidé et son état.
+États : ✅ fait · 🔄 en cours · ⏳ attend un élément · 💬 à valider.
+
+## Accueil
+
+| Retour | Décision | État |
+|---|---|---|
+| La vidéo d'accueil est très réussie, mais le texte qui l'accompagne ne l'est pas : « autour d'un même projet » sonne creux. | Chapeau réécrit, concret : ce que fait l'AF et pour qui. | ✅ |
+| Le bouton « Nous rejoindre » vise les étudiants ; il doit viser les entreprises (ce sont elles qui financent). | Le bouton du haut mène à « Devenir partenaire ». Le bloc de recrutement étudiant est conservé plus bas. | ✅ |
+| Le bandeau bleu doit montrer nos atouts de visibilité (Instagram : 2 400 abonnés). L'année 2014 va dans une partie histoire, avec une frise. | Bandeau = audience (Instagram, LinkedIn, membres, campus). 2014 rejoint la frise de l'histoire. | ✅ |
+| Les trois images sous « Nos expertises » ne vont pas. | Nouvelles images et intitulés plus nets. | 🔄 |
+| Événements : bien. Mais à partir de là, la page devient longue. | Page raccourcie : le bandeau des campus et la liste de l'agenda sont retirés (ils restent dans les menus). | ✅ |
+| L'image des liens (câbles) est parfaite. | Conservée. | ✅ |
+
+## Expertises
+
+| Retour | Décision | État |
+|---|---|---|
+| Les liens « Découvrir » se répètent et sont laids sur téléphone. | Toute la carte devient cliquable, sans « Découvrir ». | ✅ |
+| La photo est parfaite (à remplacer plus tard par une photo Croissance Partners, à fournir). | Conservée en attendant. | ⏳ |
+| Le texte est erroné. | Réécrit à partir des faits de l'AF. | ✅ |
+| Corporate : très bien, sauf la photo. | Nouvelle photo. | 🔄 |
+| Market : être plus précis, « formation au trading » ne fait pas sérieux. | Contenu reformulé : classes d'actifs, analyse de marché, construction de portefeuille, produits dérivés. Plus aucune mention de « concours de trading » non confirmée. | ✅ |
+| Les personnages dessinés font bas de gamme (« on n'est pas une mutuelle »). | Remplacés par des photos. | 🔄 |
+| Le texte « Nos équipes » n'est pas clair. | Réécrit. | ✅ |
+
+## Partenaires
+
+| Retour | Décision | État |
+|---|---|---|
+| L'image est la même que sur l'accueil (détail). | Remplacée par la photo de la salle du conseil ; les câbles restent sur l'accueil. | ✅ |
+| La case « Votre entreprise » est très réussie. | Conservée, et reprise pour le dépôt d'offres. | ✅ |
+| En dessous, mettre en avant nos atouts plutôt que répéter ce que l'on fait. | Section réécrite autour de ce que l'AF apporte à une entreprise. | ✅ |
+
+## Talents
+
+| Retour | Décision | État |
+|---|---|---|
+| Renommer l'onglet. | « Carrières ». | ✅ |
+| La photo d'ouverture ne va pas. | Remplacée. | 🔄 |
+| Il faut un espace où les entreprises partenaires déposent leurs offres de stage. | Formulaire de dépôt d'offre ; chaque offre est vérifiée dans l'admin avant publication. | ✅ |
+| Le reste est bien, mais les images restent à travailler. | Images revues. | 🔄 |
+
+## L'association, équipes, campus, newsletter
+
+| Retour | Décision | État |
+|---|---|---|
+| Présentation des équipes : raconter la croissance (création d'Audencia, création du club, fusion, antenne de Paris). | Frise ajoutée sur la page des équipes. | ✅ |
+| Photos des deux campus à mettre en haute définition. | À reprendre dès que des photos nettes sont sur le Drive. | ⏳ |
+| « Lettre d'information » devient « Newsletter », mieux mise en valeur. | Renommée partout et bloc d'inscription plus visible. | ✅ |
+| Actualités et campus : rien à signaler. | — | ✅ |
+
+## Organisation du travail
+
+- Une mission « Création du site internet » sera ouverte sur le Desk pour suivre le temps passé.
+- Des agents spécialisés (direction artistique, rédaction, intégration, relecture) sont décrits dans `.claude/agents/` et servent à chaque passe sur le site.
+
+## Questions ouvertes
+
+1. « Le truc d'Alix pour les recrutements » : il s'agit sans doute du bloc « Préparer sa carrière en finance » de l'accueil. Il est conservé ; à confirmer.
+2. Photo Croissance Partners pour les expertises : à déposer sur le Drive.
+3. Photos des campus en haute définition : à déposer sur le Drive.

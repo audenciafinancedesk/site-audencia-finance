@@ -98,7 +98,7 @@
     },
     {
       "id": "talents",
-      "titre": "Talents",
+      "titre": "Carrières",
       "lien": "talents.html",
       "texte": "Rejoindre l'association, préparer sa carrière et trouver son stage ou son alternance en finance.",
       "sous": [
@@ -107,12 +107,16 @@
           "talents.html"
         ],
         [
+          "Préparer sa carrière",
+          "talents.html#carriere"
+        ],
+        [
           "Offres de stage et d'alternance",
           "offres.html"
         ],
         [
-          "Préparer sa carrière",
-          "talents.html#carriere"
+          "Entreprises : déposer une offre",
+          "deposer-une-offre.html"
         ]
       ]
     },

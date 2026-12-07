@@ -813,7 +813,7 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
 .chiffre-phare .legende { margin: 28px 0 0; font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brume); }
 .chiffres-relies { list-style: none; margin: 0; padding: 0 var(--marge-g) 0 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(40px, 7vh, 72px); }
 .chiffres-relies li { position: relative; padding-left: clamp(88px, 9vw, 140px); display: grid; gap: 10px; }
-.chiffres-relies li::before { content: ""; position: absolute; left: -64px; width: calc(clamp(88px, 9vw, 140px) + 64px - 28px); top: 34px; height: 1px; background: var(--marine-vif); }
+.chiffres-relies li::before { content: ""; position: absolute; left: 0; width: calc(clamp(88px, 9vw, 140px) - 28px); top: 34px; height: 1px; background: var(--marine-vif); }
 .chiffres-relies .nombre { font-weight: 300; font-size: clamp(48px, 4.6vw, 68px); line-height: 1; color: var(--marine); }
 .chiffres-relies .unite { font-size: .5em; margin-left: 4px; }
 .chiffres-relies .legende { font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--encre-2); }

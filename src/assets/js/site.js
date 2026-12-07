@@ -713,36 +713,70 @@
     if (objet && select && [...select.options].some((o) => o.value === objet)) select.value = objet;
   }
 
-  // ------------------------------------------------------------------ accueil : un geste de molette = un écran
-  // Sur grand écran seulement (mêmes conditions que le calage CSS). Le clavier et la barre de défilement
-  // restent gérés par le calage CSS ; les gestes du pavé tactile sont regroupés pour ne pas sauter d'écrans.
+  // ------------------------------------------------------------------ accueil : un geste = un écran
+  // Sur grand écran seulement. Un geste (molette, pavé tactile, flèches, Page suivante) amène au début de
+  // l'écran suivant. L'inertie du pavé tactile est ignorée : un nouveau geste n'est accepté qu'après
+  // l'arrivée et un court silence. Un écran plus haut que la fenêtre se lit d'abord jusqu'en bas.
   function ecranParEcran() {
     if (document.body.dataset.page !== "index") return;
     const grand = window.matchMedia("(min-width: 1025px) and (min-height: 640px)");
+    const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const racine = document.documentElement;
     const entete = () => document.querySelector(".entete")?.offsetHeight || 0;
     const reperes = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      const pts = [0, ...[...document.querySelectorAll(".ecran, .lettre")].map((e) => Math.round(e.getBoundingClientRect().top + scrollY - entete())), max];
-      return [...new Set(pts.map((y) => Math.min(Math.max(0, y), max)))].sort((a, b) => a - b);
+      const max = racine.scrollHeight - innerHeight;
+      const vue = innerHeight - entete();
+      const pts = [0, max];
+      document.querySelectorAll(".ecran, .lettre").forEach((e) => {
+        const haut = Math.round(e.getBoundingClientRect().top + scrollY - entete());
+        pts.push(haut);
+        if (e.offsetHeight > vue + 80) pts.push(haut + e.offsetHeight - vue);
+      });
+      return [...new Set(pts.map((y) => Math.min(Math.max(0, Math.round(y)), max)))].sort((x, y) => x - y);
     };
-    let verrou = 0, cumul = 0, dernier = 0;
+    let enCours = false, dernierEvenement = 0, cumul = 0, consomme = false;
+    const aller = (sens) => {
+      const pts = reperes(), y = scrollY;
+      const cible = sens > 0 ? pts.find((p) => p > y + 6) : [...pts].reverse().find((p) => p < y - 6);
+      if (cible === undefined) return false;
+      enCours = true;
+      const depart = y, distance = cible - y, duree = doux ? 750 : 1;
+      const t0 = performance.now();
+      const comportement = racine.style.scrollBehavior;
+      racine.style.scrollBehavior = "auto";
+      const pas = (t) => {
+        const k = Math.min(1, (t - t0) / duree);
+        const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        window.scrollTo(0, depart + distance * e);
+        if (k < 1) requestAnimationFrame(pas);
+        else { racine.style.scrollBehavior = comportement; enCours = false; }
+      };
+      requestAnimationFrame(pas);
+      return true;
+    };
     window.addEventListener("wheel", (e) => {
-      if (!grand.matches || e.ctrlKey || document.body.classList.contains("menu-ouvert")) return;
+      if (!grand.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.body.classList.contains("menu-ouvert")) return;
       e.preventDefault();
       const maintenant = performance.now();
-      if (maintenant - dernier > 200) cumul = 0;
-      dernier = maintenant;
-      if (maintenant < verrou) return;
-      cumul += e.deltaY;
-      if (Math.abs(cumul) < 24) return;
-      const pts = reperes();
-      const y = scrollY;
-      const cible = cumul > 0 ? pts.find((p) => p > y + 4) : [...pts].reverse().find((p) => p < y - 4);
-      cumul = 0;
-      if (cible === undefined) return;
-      verrou = maintenant + 900;
-      window.scrollTo({ top: cible, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const silence = maintenant - dernierEvenement;
+      dernierEvenement = maintenant;
+      // un geste = une suite d'événements sans pause de plus de 180 ms ; il ne fait avancer que d'un écran
+      if (silence > 180) { consomme = false; cumul = 0; }
+      if (enCours || consomme) return;
+      cumul += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      if (Math.abs(cumul) < 30) return;
+      const sens = Math.sign(cumul);
+      consomme = true;
+      aller(sens);
     }, { passive: false });
+    window.addEventListener("keydown", (e) => {
+      if (!grand.matches || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target.closest("input, textarea, select, [contenteditable], button, .menu, .panneau")) return;
+      const sens = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!sens) return;
+      e.preventDefault();
+      if (!enCours) aller(sens);
+    });
   }
 
   // ------------------------------------------------------------------ démarrage

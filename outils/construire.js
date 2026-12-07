@@ -175,6 +175,16 @@ function inclure(html) {
   });
 }
 
+// Empreinte de version : change dès que le fichier change, pour que les navigateurs ne gardent pas un ancien CSS ou JS.
+const EMPREINTES = {};
+function versionne(f) {
+  if (!(f in EMPREINTES)) {
+    const chemin = path.join(SRC, f);
+    EMPREINTES[f] = fs.existsSync(chemin) ? require("crypto").createHash("md5").update(fs.readFileSync(chemin)).digest("hex").slice(0, 8) : "";
+  }
+  return EMPREINTES[f] ? `${f}?v=${EMPREINTES[f]}` : f;
+}
+
 function page(meta, corps) {
   corps = typographie(inclure(corps));
   const titre = meta.nom === "index" ? `${SITE.nom} | L'association de finance d'Audencia, Nantes et Paris` : `${meta.titre} | ${SITE.nom}`;
@@ -201,7 +211,7 @@ ${meta.nom === "404" ? `<base href="${SITE.url}">` : ""}
 <link rel="icon" href="assets/img/favicon.png?v=2" sizes="256x256">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/polices/Jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="${versionne("assets/css/site.css")}">
 <script>document.documentElement.classList.add("js")</script>
 ${meta.noindex || SITE.indexer === false ? '<meta name="robots" content="noindex, nofollow">' : ""}
 </head>
@@ -216,7 +226,7 @@ ${corps}
 </main>
 ${meta.sansGabarit || meta.sansLettre ? "" : typographie(lettre())}
 <div id="pied">${meta.sansGabarit ? "" : typographie(pied())}</div>
-${scripts.map((s) => `<script src="${s}" defer></script>`).join("\n")}
+${scripts.map((s) => `<script src="${versionne(s)}" defer></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -268,7 +278,7 @@ function main() {
       if (!pages.some((q) => `${q.nom}.html` === lien)) avertissements.push(`${p.nom}.html → lien vers ${lien} introuvable`);
     }
     for (const [, img] of html.matchAll(/src="(assets\/[^"]+)"/g)) {
-      if (!fs.existsSync(path.join(SORTIE, img))) avertissements.push(`${p.nom}.html → image ${img} introuvable`);
+      if (!fs.existsSync(path.join(SORTIE, img.split("?")[0]))) avertissements.push(`${p.nom}.html → image ${img} introuvable`);
     }
     fs.writeFileSync(path.join(SORTIE, `${p.nom}.html`), html);
   }

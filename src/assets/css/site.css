@@ -786,7 +786,7 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
    sur tablette et téléphone, les écrans redeviennent des sections qui défilent.
    ===================================================================== */
 :root { --fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 5h18.5M14 .8 18.5 5 14 9.2' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E"); }
-:root { --ecran: max(640px, calc(100svh - var(--entete))); --marge-g: max(var(--gouttiere), calc((100vw - var(--largeur)) / 2 + var(--gouttiere))); }
+:root { --ecran: max(560px, calc(100svh - var(--entete))); --marge-g: max(var(--gouttiere), calc((100vw - var(--largeur)) / 2 + var(--gouttiere))); }
 .insecable { white-space: nowrap; }
 
 /* héros : texte à gauche, accès rapides à droite */
@@ -823,9 +823,9 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
 .ecran-filieres .ecran-texte { align-self: center; padding: 80px 56px 80px var(--marge-g); }
 .tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tuile { position: relative; display: block; overflow: hidden; color: var(--blanc); text-decoration: none; background: var(--nuit); }
-.tuile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.tuile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.25) contrast(1.04); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
 .tuile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 24, 48, 0) 38%, rgba(11, 24, 48, 0.82) 100%); transition: background .4s; }
-.tuile-vive::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--marine-vif); mix-blend-mode: multiply; opacity: .85; pointer-events: none; }
+.tuile-vive::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--marine-vif); mix-blend-mode: color; opacity: .55; pointer-events: none; }
 .tuile-titre { position: absolute; z-index: 2; left: 28px; right: 20px; bottom: 72px; font-size: clamp(19px, 1.75vw, 28px); font-weight: 300; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
 .tuile-fleche { position: absolute; z-index: 2; left: 28px; bottom: 34px; width: 28px; height: 14px; }
 .tuile-fleche::before { content: ""; display: block; width: 28px; height: 14px; background: var(--glacier); -webkit-mask: var(--fleche) no-repeat center / contain; mask: var(--fleche) no-repeat center / contain; transition: transform .25s; }
@@ -837,7 +837,7 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
 .ecran-partenaires { display: flex; align-items: center; background: var(--nuit); }
 .ecran-partenaires .ecran-photo { left: 24%; }
 .ecran-partenaires .ecran-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 24, 48, .25), rgba(11, 24, 48, 0) 40%, rgba(11, 24, 48, .45)); }
-.noms-partenaires { position: absolute; z-index: 1; right: var(--marge-g); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; text-align: left; }
+.noms-partenaires { position: absolute; z-index: 1; right: var(--marge-g); bottom: 72px; list-style: none; margin: 0; padding: 0; text-align: left; }
 .noms-partenaires li { font-size: clamp(24px, 2.4vw, 36px); font-weight: 300; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: var(--glacier); text-shadow: 0 1px 24px rgba(11, 24, 48, .45); }
 .ecran-carte { position: relative; z-index: 2; margin-left: var(--marge-g); width: min(480px, 40vw); background: var(--blanc); padding: 56px 52px; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .55); }
 
@@ -855,7 +855,7 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
 .ecran-talents .ecran-texte { padding: 80px 48px 80px var(--marge-g); }
 .mosaique { display: flex; gap: 24px; justify-content: center; height: var(--ecran); align-items: center; }
 .mosaique-colonne { display: grid; gap: 24px; width: clamp(160px, min(14vw, 24vh), 220px); }
-.mosaique-colonne:last-child { transform: translateY(14%); }
+.mosaique-colonne:last-child { transform: translateY(16%); }
 .mosaique-colonne:first-child { transform: translateY(-4%); }
 .mosaique img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; box-shadow: -18px 18px 40px -22px rgba(11, 24, 48, .45); }
 
@@ -863,12 +863,8 @@ a.duo-lien:focus-visible { outline: 2px solid var(--marine-vif); outline-offset:
 .ecran-actualites { display: flex; align-items: center; padding: 72px 0; background: var(--ivoire); }
 .ecran-actualites .conteneur { width: 100%; }
 
-/* défilement écran par écran, sur grand écran seulement */
+/* sur grand écran, la lettre d'information occupe un écran entier ; le passage d'écran en écran est géré en JS */
 @media (min-width: 1025px) and (min-height: 640px) {
-  html:has(body[data-page="index"]) { scroll-snap-type: y mandatory; scroll-padding-top: var(--entete); }
-  body[data-page="index"] .heros.accueil { scroll-snap-align: end; }
-  body[data-page="index"] .ecran, body[data-page="index"] .lettre { scroll-snap-align: start; }
-  body[data-page="index"] #pied { scroll-snap-align: end; }
   body[data-page="index"] .lettre { min-height: var(--ecran); display: flex; align-items: center; }
   body[data-page="index"] .lettre .conteneur { width: 100%; }
 }

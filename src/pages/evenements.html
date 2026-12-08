@@ -3,12 +3,21 @@
     "titre": "Nos événements",
     "intro": {"enonce": "Conférences, visites et études de cas : nos rendez-vous mettent les étudiants en contact avec les professionnels de la finance, à Nantes et à Paris.",
       "texte": "Le pôle Événements construit le programme de l'année ; le pôle Démarchage invite les intervenants. Une conférence présente un métier, une visite le montre de l'intérieur, une étude de cas le fait pratiquer.",
-      "suite": ["Voir les prochains événements", "#a-venir"]}}} -->
+      "suite": ["Voir le programme", "#a-venir"]}}} -->
 
 <section class="section" id="a-venir" data-point="À venir">
   <div class="conteneur">
     <div class="reveler"><span class="surtitre">À venir</span><h2 class="titre-section">Prochains événements</h2><span class="trait"></span></div>
     <div data-liste="evenements" data-periode="avenir" style="margin-top:40px"><p class="chargement">Chargement…</p></div>
+    <div class="repli-programme" data-si-vide hidden>
+      <p class="repli-annonce">Le programme de l'année est en préparation. Chaque date sera annoncée ici, sur Instagram, sur LinkedIn et dans la newsletter.</p>
+      <ol class="liste-numerotee">
+        <li><h3>Conférences</h3><p>Un professionnel présente son métier et son parcours, puis répond aux questions de la salle.</p></li>
+        <li><h3>Visites</h3><p>Une équipe ouvre ses bureaux pour montrer son métier de l'intérieur.</p></li>
+        <li><h3>Études de cas</h3><p>Un dossier à travailler en groupe, pour pratiquer ce que les cours enseignent.</p></li>
+      </ol>
+      <div class="actions"><a class="bouton plein" href="#titre-lettre">Recevoir le programme</a><a class="bouton" href="contact.html?objet=Partenariat">Proposer une intervention</a></div>
+    </div>
   </div>
 </section>
 
@@ -22,7 +31,7 @@
 {"texte": "Une bonne conférence se juge aux questions de la salle : nous préparons nos membres à les poser.", "signature": "Le pôle Événements", "role": "Audencia Finance", "fond": "blanc"}
 -->
 
-<section class="section fond-ivoire" data-point="Événements passés">
+<section class="section fond-ivoire" data-point="Événements passés" data-masquer-si-vide>
   <div class="conteneur">
     <div class="reveler"><span class="surtitre">Ils ont eu lieu</span><h2 class="titre-section">Événements passés</h2><span class="trait"></span></div>
     <div data-liste="evenements" data-periode="passes" data-limite="12" style="margin-top:40px"><p class="chargement">Chargement…</p></div>

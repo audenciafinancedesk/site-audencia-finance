@@ -37,6 +37,20 @@
   function message(el, texte, classe) {
     el.innerHTML = `<div class="${classe || "vide"}">${texte}</div>`;
   }
+  // Liste sans contenu : on la marque, demarrer() masque ensuite la section ou affiche son repli
+  function vide(el, texte) {
+    message(el, texte);
+    el.dataset.vide = "1";
+  }
+  function siVide(el) {
+    if (el.dataset.vide !== "1") return;
+    const sec = el.closest("section");
+    const repli = sec?.querySelector("[data-si-vide]");
+    if (repli) { el.hidden = true; repli.hidden = false; reveler(repli); }
+    else if (sec?.hasAttribute("data-masquer-si-vide")) sec.hidden = true;
+    else return;
+    pointsLateraux();
+  }
   function erreurChargement(el) {
     message(el, "Le contenu n'a pas pu être chargé. Réessayez dans un instant.");
   }
@@ -244,6 +258,7 @@
         && (!t || `${a.titre} ${a.chapo || ""}`.toLowerCase().includes(t)));
       const compte = el.querySelector("[data-compte]");
       if (compte) compte.textContent = toutes.length ? `${liste.length} publication${liste.length > 1 ? "s" : ""}` : "";
+      if (!toutes.length) el.dataset.vide = "1";
       zone.innerHTML = liste.length
         ? `<div class="cartes${liste.length === 1 ? " a-la-une" : ""}" style="--n:${Math.min(Number(el.dataset.colonnes) || 3, liste.length)}">${liste.map(carteActu).join("")}</div>`
         : `<div class="vide">${toutes.length ? "Aucune publication ne correspond à ces critères pour le moment." : "Les premières analyses et actualités de l'association arrivent très bientôt."}</div>`;
@@ -344,7 +359,7 @@
     const { data, error } = await q.limit(limite);
     if (error) return erreurChargement(el);
     if (!data?.length) {
-      return message(el, periode === "passes" ? "Les événements passés apparaîtront ici." :
+      return vide(el, periode === "passes" ? "Les événements passés apparaîtront ici." :
         `Le programme des prochains événements sera publié très bientôt. Inscrivez-vous à la newsletter pour être prévenu.`);
     }
     el.innerHTML = data.map((e) => ligneEvenement(e, periode === "passes")).join("");
@@ -365,7 +380,8 @@
           <div><span class="surtitre">${echapper(o.domaine)}</span><h3>${fr(o.titre)}</h3>
           <div class="meta"><span>${echapper(o.entreprise)}</span><span>${echapper(o.contrat)}</span>${o.ville ? `<span>${echapper(o.ville)}</span>` : ""}</div></div>
           ${sur(o.lien) ? `<a class="lien-fleche" href="${sur(o.lien)}" rel="noopener" target="_blank">Voir</a>` : ""}</li>`).join("")}</ul>`
-        : `<div class="vide">Aucune offre n'est publiée pour le moment. Les opportunités transmises par nos partenaires seront affichées ici.</div>`;
+        : `<div class="vide">Les offres transmises par nos partenaires seront affichées ici.</div>`;
+      if (!offres.length) el.dataset.vide = "1";
       return;
     }
     const valeurs = (cle) => [...new Set(offres.map((o) => o[cle]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -395,7 +411,7 @@
           </div>
           ${sur(o.lien) ? `<a class="lien-fleche" href="${sur(o.lien)}" rel="noopener" target="_blank">Postuler</a>` : ""}
         </li>`).join("")
-        : `<li class="vide">${offres.length ? "Aucune offre ne correspond à ces critères." : "Aucune offre n'est publiée pour le moment. Les opportunités transmises par nos partenaires seront affichées ici."}</li>`;
+        : `<li class="vide">${offres.length ? "Aucune offre ne correspond à ces critères." : "Aucune offre n'est en ligne aujourd'hui. Les offres transmises par nos partenaires sont publiées ici après relecture : revenez bientôt, ou suivez l'AF sur LinkedIn pour être prévenu."}</li>`;
     }
     form.addEventListener("input", dessiner);
     form.addEventListener("submit", (e) => e.preventDefault());
@@ -407,7 +423,7 @@
     const db = base(); if (!db) return erreurChargement(el);
     const { data, error } = await db.from("partenaires").select("*").eq("publie", true).order("ordre").order("nom");
     if (error) return erreurChargement(el);
-    if (!data?.length) return message(el, `Nos partenaires seront présentés ici. Vous souhaitez en faire partie ? <a href="#devenir-partenaire">Devenez partenaire</a>.`);
+    if (!data?.length) return vide(el, `Nos partenaires seront présentés ici. Vous souhaitez en faire partie ? <a href="#devenir-partenaire">Devenez partenaire</a>.`);
     // Une case « Devenir partenaire » termine la grille ; 3 ou 4 colonnes selon le total, pour éviter les cases vides
     const total = data.length + 1;
     const colonnes = total % 4 === 0 ? 4 : total % 3 === 0 ? 3 : 4;
@@ -611,7 +627,8 @@
     const { data, error } = await db.from("cours").select("filiere,numero,titre,couverture_url").eq("publie", true).order("numero");
     if (error) return erreurChargement(el);
     const tous = data || [];
-    const filieres = ["Corporate", "Market"].concat(tous.some((c) => c.filiere === "Outils") ? ["Outils"] : []);
+    const filieres = ["Corporate", "Market", "Outils"].filter((f) => tous.some((c) => c.filiere === f));
+    if (!filieres.length) return vide(el, "Les premiers cours de l'association seront publiés ici.");
     el.innerHTML = filieres.map((f) => etagere(f, tous.filter((c) => c.filiere === f))).join("");
     brancherEtageres(el);
     reveler(el);
@@ -622,7 +639,7 @@
     const db = base(); if (!db) return erreurChargement(el);
     const { data, error } = await db.from("assemblees").select("*").eq("publie", true).order("date_ag", { ascending: false });
     if (error) return erreurChargement(el);
-    if (!data?.length) return message(el, "Les résumés des assemblées générales seront publiés ici.");
+    if (!data?.length) return vide(el, "Les résumés des assemblées générales seront publiés ici.");
     el.innerHTML = data.map((a) => `<article class="assemblee reveler">
       <time datetime="${echapper(a.date_ag)}">${dateCourte(a.date_ag + "T12:00:00Z")}</time>
       <div><h3>${fr(a.titre)}</h3><div class="resume">${paragraphes(a.resume)}</div>
@@ -700,6 +717,9 @@
             : err?.message === "accord" ? "Merci d'accepter l'utilisation de vos données pour traiter votre demande."
             : err?.message === "lien" ? "Le lien pour postuler doit commencer par https://."
             : /trop de depots/.test(err?.message || "") ? "Plusieurs offres viennent d'être déposées. Réessayez plus tard ou écrivez-nous."
+            : /trop de messages|trop de demandes/.test(err?.message || "") ? "Nous recevons beaucoup de demandes en ce moment. Réessayez dans une heure."
+            : /email invalide/.test(err?.message || "") ? "Indiquez une adresse e-mail valide."
+            : /objet invalide|nom invalide|message invalide|campus invalide|organisation trop longue/.test(err?.message || "") ? "Un champ n'est pas rempli correctement. Vérifiez le nom et le message, puis réessayez."
             : "L'envoi n'a pas abouti. Vérifiez les champs, puis réessayez.";
           retour(form, m, false);
         } finally {
@@ -821,7 +841,7 @@
     document.querySelectorAll("[data-desk]").forEach((a) => { if (CONFIG.desk) a.href = CONFIG.desk; });
     document.querySelectorAll("[data-liste]").forEach((el) => {
       const rendu = RENDUS[el.dataset.liste];
-      if (rendu) rendu(el).catch(() => erreurChargement(el));
+      if (rendu) rendu(el).then(() => siVide(el), () => erreurChargement(el));
     });
     const art = document.querySelector("[data-article]");
     if (art) article(art).catch(() => erreurChargement(art));

@@ -1,7 +1,7 @@
 {
   "nom": "Audencia Finance",
   "url": "https://audenciafinancedesk.github.io/site-audencia-finance/",
-  "description": "Audencia Finance, l'association de finance des étudiants d'Audencia, à Nantes et à Paris : corporate finance, marchés financiers, conférences, partenaires et carrières.",
+  "description": "Audencia Finance, l'association de finance des étudiants d'Audencia, à Nantes et à Paris : finance d'entreprise, finance de marché, conférences, partenaires et carrières.",
   "indexer": false,
   "supabaseUrl": "https://jzetuumhjmqsanqtevnu.supabase.co",
   "supabaseCle": "sb_publishable_aTW1wz4WCs4hyg8xSY090Q_lu8PEvd1",
@@ -56,14 +56,14 @@
       "id": "expertises",
       "titre": "Expertises",
       "lien": "expertises.html",
-      "texte": "Deux pôles pour apprendre la finance en la pratiquant : la finance d'entreprise et les marchés financiers.",
+      "texte": "Deux filières pour apprendre la finance en la pratiquant : Corporate, la finance d'entreprise, et Market, la finance de marché.",
       "sous": [
         [
-          "Corporate finance",
+          "Finance d'entreprise",
           "corporate-finance.html"
         ],
         [
-          "Marchés financiers",
+          "Finance de marché",
           "marches-financiers.html"
         ],
         [

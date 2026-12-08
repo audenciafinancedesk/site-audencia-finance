@@ -50,7 +50,7 @@ function entete(actif) {
         <button class="onglet" type="button" aria-expanded="false" aria-controls="panneau-${n.id}">${echapper(n.titre)}</button>
         <div class="panneau" id="panneau-${n.id}">
           <div class="conteneur">
-            <div><h2>${echapper(n.titre)}</h2><p>${echapper(n.texte)}</p><a class="lien-fleche" href="${n.lien}">Découvrir</a></div>
+            <div><p class="panneau-titre">${echapper(n.titre)}</p><p>${echapper(n.texte)}</p><a class="lien-fleche" href="${n.lien}">Découvrir</a></div>
             <ul>${n.sous.map(([t, l]) => `<li><a href="${l}">${echapper(t)}</a></li>`).join("")}</ul>
           </div>
         </div>
@@ -123,6 +123,26 @@ function fil(meta) {
     l ? `<li><a href="${l}">${echapper(t)}</a></li>` : `<li aria-current="page">${echapper(t)}</li>`).join("")}</ol></div></nav>`;
 }
 
+// Données structurées de l'association (page d'accueil) : nom, adresses des deux campus, réseaux
+function organisation() {
+  const lieu = ([rue, ville]) => ({ "@type": "PostalAddress", streetAddress: rue, postalCode: ville.split(" ")[0],
+    addressLocality: ville.split(" ").slice(1).join(" "), addressCountry: "FR" });
+  const donnees = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE.nom,
+    alternateName: "AF",
+    url: SITE.url,
+    logo: `${SITE.url}assets/img/logo-af-marine.png`,
+    description: SITE.description,
+    foundingDate: "2014",
+    parentOrganization: { "@type": "CollegeOrUniversity", name: "Audencia", url: SITE.liens.audencia },
+    address: [lieu(SITE.adresse.nantes.slice(1)), lieu(SITE.adresse.paris.slice(1))],
+    sameAs: [SITE.liens.instagram, SITE.liens.linkedin],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(donnees)}</script>`;
+}
+
 function lettre() {
   return `<section class="lettre" aria-labelledby="titre-lettre">
   <div class="conteneur">
@@ -140,7 +160,8 @@ function lettre() {
       <input id="lettre-prenom" name="prenom" type="text" placeholder="Prénom" autocomplete="given-name">
       <label class="visuellement-cache" for="lettre-email">Adresse e-mail</label>
       <input id="lettre-email" name="email" type="email" placeholder="Adresse e-mail" autocomplete="email" required>
-      <button class="bouton plein" type="submit">S'inscrire à la newsletter</button>
+      <div class="pot-de-miel" aria-hidden="true"><label>Site web<input name="site_web" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <button class="bouton plein" type="submit">S'inscrire</button>
       <p class="consentement">Gratuite, un envoi par semaine, désinscription en un clic. <a href="confidentialite.html">Données personnelles</a>.</p>
       <p class="retour" role="status"></p>
     </form>
@@ -230,6 +251,7 @@ ${meta.nom === "404" ? `<base href="${SITE.url}">` : ""}
 <link rel="stylesheet" href="${versionne("assets/css/site.css")}">
 <script>document.documentElement.classList.add("js")</script>
 ${meta.noindex || SITE.indexer === false ? '<meta name="robots" content="noindex, nofollow">' : ""}
+${meta.nom === "index" ? organisation() : ""}
 </head>
 <body id="haut" data-page="${meta.nom}">
 <a class="evitement" href="#contenu">Aller au contenu</a>

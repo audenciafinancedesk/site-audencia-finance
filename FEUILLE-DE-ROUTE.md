@@ -86,3 +86,22 @@ Licence Pexels (gratuite, sans attribution obligatoire, modification autorisée)
 - prise-de-notes : pexels.com/photo/4985340 (Anna Tarazevich)
 - equipe-table-ronde : pexels.com/photo/7710147 (Alena Darmel)
 - groupe-escalier-ou-terrasse : pexels.com/photo/7972542 (George Pak)
+
+## Revue critique du site (8 décembre)
+
+Corrigé :
+- Formulaires : piège anti-robots sur la newsletter ; dans Supabase, contrôle des champs et limites d'envoi (5 messages par adresse et par heure, 40 messages et 60 inscriptions par heure au total), inscription directe à la newsletter et lecture des messages interdites aux visiteurs. Messages d'erreur clairs côté site.
+- Blocs vides : une liste sans contenu masque sa section (événements passés, agenda des actualités, dernières offres) ; les événements à venir affichent les trois formats prévus ; les cours n'affichent plus d'étagère « à paraître ».
+- Page Finance de marché : nouvelle photo d'en-tête sans logo, section « Les métiers », section « Les outils » (Bloomberg, VBA, tournoi de trading de 2014), Société Générale replacée dans les métiers, photo cyan retirée.
+- Nommage : « Finance d'entreprise » et « Finance de marché » pour les pages, « filière Corporate » et « filière Market » pour les noms propres.
+- Candidater : les liens mènent aux étapes du recrutement (talents.html#recrutement).
+- Titres du menu en paragraphes (plus de h2 avant le h1), données structurées Organization sur l'accueil, hauteur des blocs photo et carte corrigée.
+
+En attente d'informations :
+- Portefeuille de l'AF (existe-t-il ? stratégie, comité, performance, indice de référence).
+- Concours, tournoi de trading actuel, destinations des anciens.
+- Noms des responsables de pôle et de filière, citations signées.
+- Calendrier de recrutement.
+- Mentions légales : directeur de la publication, numéro RNA.
+- Au lancement : nom de domaine, retrait du noindex et du Disallow, version anglaise, Turnstile, double confirmation de la newsletter.
+- Valeurs « Corporate finance » et « Marchés financiers » encore stockées dans les catégories d'articles et les domaines d'offres (base de données).

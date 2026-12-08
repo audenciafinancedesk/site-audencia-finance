@@ -74,3 +74,15 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 ## Sources des photos ajoutées le 7 décembre
 
 Photos Unsplash (licence Unsplash, pas Unsplash+, vérifiée photo par photo) et deux photos de démonstration du Drive (Pexels) : analyses-financieres, presse-economique, micro-studio, dossier-deal, salle-panorama, graphique-ecran, amphi-lumiere, atelier-etudiants, reseautage, entretien-table, bureau-signature, bureau-marches, bureau-notes. Aucune image générée par IA.
+
+## Sources des photos ajoutées le 8 décembre (dossier photos/humains)
+
+Licence Pexels (gratuite, sans attribution obligatoire, modification autorisée), vérifiée sur la page de chaque photo. Aucune image générée par IA. Retouches : marque effacée sur le tableau (etudiants-tableau), slogan mural effacé (presentation-salle).
+
+- etudiants-tableau : pexels.com/photo/9034293 (RDNE Stock project)
+- etudiants-ordinateurs : pexels.com/photo/7651811 (Kindel Media)
+- presentation-salle : pexels.com/photo/8761559 (Pavel Danilyuk)
+- mentor-etudiant : pexels.com/photo/5940707 (Kampus Production)
+- prise-de-notes : pexels.com/photo/4985340 (Anna Tarazevich)
+- equipe-table-ronde : pexels.com/photo/7710147 (Alena Darmel)
+- groupe-escalier-ou-terrasse : pexels.com/photo/7972542 (George Pak)

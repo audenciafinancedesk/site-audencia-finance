@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/img/favicon.png?v=2" sizes="256x256">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/polices/Jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=3f8f7e03">
+<link rel="stylesheet" href="assets/css/site.css?v=45d2933d">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="robots" content="noindex, nofollow">
 </head>
@@ -118,32 +118,82 @@
   <div class="utile"><a href="contact.html">Nous contacter</a><a href="https://audencia-finance.github.io/suivi-af/">Espace membres (Le Desk)</a><a href="https://www.linkedin.com/company/audencia-finance/">LinkedIn</a><a href="https://www.instagram.com/audencia_finance/">Instagram</a></div>
 </nav>
 <main id="contenu">
-<section class="heros">
-  <div class="image"><img src="assets/img/photos/tours.webp" alt="" fetchpriority="high" data-parallaxe="0.12"></div>
-  
+<section class="heros-int">
+  <div class="heros-int-image"><img src="assets/img/photos/tours.webp" alt="" fetchpriority="high"></div>
   <div class="conteneur">
-    <span class="surtitre">Actualités<span class="barre">|</span><span class="precision">Analyses et vie de l'association</span></span>
-    <h1>Actualités</h1>
-    <span class="trait"></span>
-    <p class="chapeau">Les analyses de marché et de corporate finance rédigées par nos membres, nos interviews et la vie de l'association.</p>
-    
-    
+    <div class="cartouche">
+      <span class="surtitre">Actualités<span class="barre">|</span><span class="precision">Analyses et vie de l'association</span></span>
+      <h1>Actualités</h1>
+    </div>
   </div>
 </section>
 <nav class="fil" aria-label="Fil d'Ariane"><div class="conteneur"><ol><li><a href="index.html">Accueil</a></li><li aria-current="page">Actualités</li></ol></div></nav>
-<section class="section">
+<section class="intro avec-chiffres">
+  <div class="conteneur">
+    <div class="intro-texte reveler">
+      <p class="intro-enonce">Nos membres écrivent pour un public plus large que l'association : analyses, interviews et vie de l'AF, publiées ici et sur nos réseaux.</p>
+      <div class="intro-corps"><p>Les articles et les analyses sont rédigés par les membres, avec le pôle Expertise. La newsletter hebdomadaire réunit trois actualités clés, le chiffre de la semaine et une notion expliquée. Nos publications sont suivies sur Instagram et sur LinkedIn.</p></div>
+      
+      
+      <a class="intro-suite" href="#articles">Lire les articles</a>
+    </div>
+    <ul class="chiffres-relies intro-chiffres reveler"><li><span class="nombre">2&nbsp;400</span><span class="legende">Abonnés sur Instagram</span></li><li><span class="nombre">1&nbsp;800+</span><span class="legende">Abonnés sur LinkedIn</span></li><li><span class="nombre">1</span><span class="legende">Newsletter chaque semaine</span></li></ul>
+  </div>
+</section>
+<section class="section" id="articles" data-point="Les articles">
   <div class="conteneur">
     <div data-liste="actualites" data-filtres><p class="chargement">Chargement…</p></div>
   </div>
 </section>
 
-<section class="section fond-ivoire">
+<section class="section fond-ivoire" data-point="Nos publications">
+  <div class="conteneur duo decale">
+    <div class="media reveler"><img src="assets/img/photos/presse-economique.webp" alt="" loading="lazy"></div>
+    <div class="reveler">
+      <span class="surtitre">Nos publications</span>
+      <h2>Écrire pour être lu</h2>
+      <div class="corps"><p>Une analyse de l'AF répond à une question précise : pourquoi un taux a bougé, ce que vaut une opération, ce que change une décision de banque centrale. En l'écrivant, nos membres apprennent à trier l'information et à défendre un avis.</p></div>
+      
+      
+    </div>
+  </div>
+</section>
+
+<section class="section ambitions fond-nuit sur-sombre" data-point="Nos ambitions">
+  <div class="conteneur">
+    <div class="ambitions-tete reveler">
+      <div><span class="surtitre">Nos ambitions</span><h2 class="titre-section">Ce que nous voulons faire grandir</h2><span class="trait"></span></div>
+      
+    </div>
+    <ol class="ambitions-liste" style="--n:3"><li class="reveler"><h3>La newsletter</h3><p>Faire lire la newsletter au-delà des membres, dans toute l'école et chez nos partenaires.</p></li><li class="reveler"><h3>Les analyses</h3><p>Publier des analyses plus régulièrement, dans les deux filières.</p></li><li class="reveler"><h3>La parole aux professionnels</h3><p>Publier davantage d'interviews des intervenants que nous recevons.</p></li></ol>
+    
+  </div>
+</section>
+
+<section class="section citation-bandeau">
+  <div class="conteneur reveler">
+    <figure>
+      <blockquote><p>Un article que personne ne lit n'a rien transmis : nous publions là où les étudiants et les professionnels nous suivent.</p></blockquote>
+      <figcaption><strong>Le pôle Communication</strong><span>Audencia Finance</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section fond-ivoire" data-point="Agenda">
   <div class="conteneur">
     <div class="entete-section reveler">
       <div><span class="surtitre">Agenda</span><h2 class="titre-section">Nos prochains rendez-vous</h2><span class="trait"></span></div>
       <a class="lien-fleche" href="evenements.html">Tout l'agenda</a>
     </div>
     <div data-liste="evenements" data-limite="3"><p class="chargement">Chargement…</p></div>
+  </div>
+</section>
+
+<section class="section appel fond-marine sur-sombre">
+  <div class="conteneur reveler">
+    <h2>Suivre l'association au quotidien</h2>
+    
+    <div class="appel-actions"><a class="bouton plein" href="https://www.instagram.com/audencia_finance/" rel="noopener" target="_blank">Suivre l'AF sur Instagram</a><a class="bouton" href="https://www.linkedin.com/company/audencia-finance/" rel="noopener" target="_blank">LinkedIn</a></div>
   </div>
 </section>
 
@@ -194,6 +244,6 @@
 </footer></div>
 <script src="assets/js/supabase.js?v=bcb55476" defer></script>
 <script src="config.js" defer></script>
-<script src="assets/js/site.js?v=d9bb5dda" defer></script>
+<script src="assets/js/site.js?v=41f79084" defer></script>
 </body>
 </html>

@@ -784,6 +784,36 @@
     actualites: listeActualites, evenements: listeEvenements, offres: listeOffres, partenaires: listePartenaires,
     bureau, cours: listeCours, assemblees: listeAssemblees,
   };
+  // ------------------------------------------------------------------ convictions une à une
+  // Sans JavaScript, toutes les convictions restent lisibles l'une sous l'autre.
+  function valeurs() {
+    document.querySelectorAll("[data-valeurs]").forEach((bloc) => {
+      const items = [...bloc.querySelectorAll(".valeur")];
+      const images = [...bloc.querySelectorAll(".valeurs-visuel img")];
+      const nav = bloc.querySelector(".valeurs-nav");
+      if (items.length < 2 || !nav) return;
+      bloc.classList.add("anime");
+      nav.hidden = false;
+      const compteur = nav.querySelector("b");
+      const prec = nav.querySelector(".valeurs-prec");
+      const suiv = nav.querySelector(".valeurs-suiv");
+      let i = 0;
+      const montrer = (n) => {
+        i = (n + items.length) % items.length;
+        items.forEach((el, k) => { el.classList.toggle("actif", k === i); el.setAttribute("aria-hidden", k === i ? "false" : "true"); });
+        images.forEach((el, k) => el.classList.toggle("actif", k === i));
+        compteur.textContent = String(i + 1).padStart(2, "0");
+      };
+      prec.addEventListener("click", () => montrer(i - 1));
+      suiv.addEventListener("click", () => montrer(i + 1));
+      bloc.addEventListener("keydown", (e) => {
+        if (e.target.closest("input, textarea")) return;
+        if (e.key === "ArrowLeft") { montrer(i - 1); } else if (e.key === "ArrowRight") { montrer(i + 1); }
+      });
+      montrer(0);
+    });
+  }
+
   function demarrer() {
     menu();
     formulaires();
@@ -797,6 +827,7 @@
     if (art) article(art).catch(() => erreurChargement(art));
     const t = document.querySelector("[data-teasers]");
     if (t) teasers(t).catch(() => {});
+    valeurs();
     reveler();
     pointsLateraux();
     parallaxe();

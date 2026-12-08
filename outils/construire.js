@@ -17,6 +17,7 @@ const SRC = path.join(RACINE, "src");
 const SORTIE = path.join(RACINE, "docs");
 const SITE = JSON.parse(fs.readFileSync(path.join(SRC, "site.json"), "utf8"));
 
+const { blocs, intro } = require("./blocs");
 const echapper = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const ICONES = {
@@ -75,6 +76,7 @@ function entete(actif) {
 function heros(h, accueil) {
   if (!h) return "";
   const [cat, prec] = String(h.surtitre || "").split("|").map((s) => s.trim());
+  if (!accueil) return herosInterieur(h, cat, prec);
   // Vidéo d'accueil : muette, en boucle, sans commandes (comme un fond animé). Utilisée seulement si le fichier existe ;
   // sinon la photo prend le relais. L'image sert d'affiche pendant le chargement.
   const video = h.video && fs.existsSync(path.join(SRC, h.video));
@@ -93,6 +95,20 @@ function heros(h, accueil) {
     ${h.chapeau ? `<p class="chapeau">${h.chapeau}</p>` : ""}
     ${h.actions || ""}
     ${h.apres || ""}
+  </div>
+</section>`;
+}
+
+// Pages intérieures : image encadrée, titre en capitales dans un cartouche sombre qui déborde sous l'image.
+// Le chapeau et les chiffres passent dans l'introduction qui suit (voir outils/blocs.js).
+function herosInterieur(h, cat, prec) {
+  return `<section class="heros-int">
+  <div class="heros-int-image"><img src="${h.image}" alt="" fetchpriority="high"${h.position ? ` style="object-position:${h.position}"` : ""}></div>
+  <div class="conteneur">
+    <div class="cartouche">
+      ${h.surtitre ? `<span class="surtitre">${echapper(cat)}${prec ? `<span class="barre">|</span><span class="precision">${echapper(prec)}</span>` : ""}</span>` : ""}
+      <h1>${h.titre}</h1>
+    </div>
   </div>
 </section>`;
 }
@@ -186,7 +202,7 @@ function versionne(f) {
 }
 
 function page(meta, corps) {
-  corps = typographie(inclure(corps));
+  corps = typographie(blocs(inclure(corps), meta.nom));
   const titre = meta.nom === "index" ? `${SITE.nom} | L'association de finance d'Audencia, Nantes et Paris` : `${meta.titre} | ${SITE.nom}`;
   const description = meta.description || SITE.description;
   const image = meta.heros?.image || "assets/img/photos/tours.webp";
@@ -222,6 +238,7 @@ ${meta.sansGabarit ? "" : typographie(entete(meta.rubrique))}
 <main id="contenu">
 ${typographie(heros(meta.heros, meta.nom === "index"))}
 ${meta.sansGabarit ? "" : fil(meta)}
+${meta.heros && meta.nom !== "index" ? typographie(intro(meta.heros)) : ""}
 ${corps}
 </main>
 ${meta.sansGabarit || meta.sansLettre ? "" : typographie(lettre())}

@@ -18,7 +18,7 @@
 <link rel="icon" href="assets/img/favicon.png?v=2" sizes="256x256">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/polices/Jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=3f8f7e03">
+<link rel="stylesheet" href="assets/css/site.css?v=45d2933d">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="robots" content="noindex, nofollow">
 </head>
@@ -118,30 +118,69 @@
   <div class="utile"><a href="contact.html">Nous contacter</a><a href="https://audencia-finance.github.io/suivi-af/">Espace membres (Le Desk)</a><a href="https://www.linkedin.com/company/audencia-finance/">LinkedIn</a><a href="https://www.instagram.com/audencia_finance/">Instagram</a></div>
 </nav>
 <main id="contenu">
-<section class="heros">
-  <div class="image"><img src="assets/img/photos/conference.webp" alt="" fetchpriority="high" data-parallaxe="0.12"></div>
-  
+<section class="heros-int">
+  <div class="heros-int-image"><img src="assets/img/photos/conference.webp" alt="" fetchpriority="high"></div>
   <div class="conteneur">
-    <span class="surtitre">Actualités<span class="barre">|</span><span class="precision">Agenda</span></span>
-    <h1>Événements</h1>
-    <span class="trait"></span>
-    <p class="chapeau">Conférences sur les métiers, visites, études de cas : nos rendez-vous à Nantes et à Paris.</p>
-    
-    
+    <div class="cartouche">
+      <span class="surtitre">Actualités<span class="barre">|</span><span class="precision">Agenda</span></span>
+      <h1>Nos événements</h1>
+    </div>
   </div>
 </section>
 <nav class="fil" aria-label="Fil d'Ariane"><div class="conteneur"><ol><li><a href="index.html">Accueil</a></li><li><a href="actualites.html">Actualités</a></li><li aria-current="page">Événements</li></ol></div></nav>
-<section class="section">
+<section class="intro">
+  <div class="conteneur">
+    <div class="intro-texte reveler">
+      <p class="intro-enonce">Conférences, visites et études de cas : nos rendez-vous mettent les étudiants en contact avec les professionnels de la finance, à Nantes et à Paris.</p>
+      <div class="intro-corps"><p>Le pôle Événements construit le programme de l'année ; le pôle Démarchage invite les intervenants. Une conférence présente un métier, une visite le montre de l'intérieur, une étude de cas le fait pratiquer.</p></div>
+      
+      
+      <a class="intro-suite" href="#a-venir">Voir les prochains événements</a>
+    </div>
+    
+  </div>
+</section>
+<section class="section" id="a-venir" data-point="À venir">
   <div class="conteneur">
     <div class="reveler"><span class="surtitre">À venir</span><h2 class="titre-section">Prochains événements</h2><span class="trait"></span></div>
     <div data-liste="evenements" data-periode="avenir" style="margin-top:40px"><p class="chargement">Chargement…</p></div>
   </div>
 </section>
 
-<section class="section fond-ivoire">
+<section class="section fond-ivoire" data-point="Ouverts à l'école">
+  <div class="conteneur duo decale">
+    <div class="media reveler"><img src="assets/img/photos/echange.webp" alt="" loading="lazy"></div>
+    <div class="reveler">
+      <span class="surtitre">Ouverts à l'école</span>
+      <h2>Des rendez-vous au-delà des membres</h2>
+      <div class="corps"><p>Nos conférences s'adressent aussi aux étudiants d'Audencia qui ne sont pas membres de l'association. Elles sont annoncées sur Instagram, sur LinkedIn et dans la newsletter.</p></div>
+      
+      <a class="lien-fleche" href="https://www.linkedin.com/company/audencia-finance/" rel="noopener" target="_blank">Suivre l'AF sur LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<section class="section citation-bandeau">
+  <div class="conteneur reveler">
+    <figure>
+      <blockquote><p>Une bonne conférence se juge aux questions de la salle : nous préparons nos membres à les poser.</p></blockquote>
+      <figcaption><strong>Le pôle Événements</strong><span>Audencia Finance</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section fond-ivoire" data-point="Événements passés">
   <div class="conteneur">
     <div class="reveler"><span class="surtitre">Ils ont eu lieu</span><h2 class="titre-section">Événements passés</h2><span class="trait"></span></div>
     <div data-liste="evenements" data-periode="passes" data-limite="12" style="margin-top:40px"><p class="chargement">Chargement…</p></div>
+  </div>
+</section>
+
+<section class="section appel fond-marine sur-sombre">
+  <div class="conteneur reveler">
+    <h2>Vous voulez intervenir devant nos membres ?</h2>
+    <p>Conférence, visite ou étude de cas : le pôle Démarchage construit le format avec vous.</p>
+    <div class="appel-actions"><a class="bouton plein" href="contact.html?objet=Partenariat">Proposer une intervention</a></div>
   </div>
 </section>
 
@@ -192,6 +231,6 @@
 </footer></div>
 <script src="assets/js/supabase.js?v=bcb55476" defer></script>
 <script src="config.js" defer></script>
-<script src="assets/js/site.js?v=d9bb5dda" defer></script>
+<script src="assets/js/site.js?v=41f79084" defer></script>
 </body>
 </html>

@@ -52,6 +52,13 @@ Retours reçus le 7 décembre 2026, classés par page. Chaque point indique ce q
 | « Lettre d'information » devient « Newsletter », mieux mise en valeur. | Renommée partout et bloc d'inscription plus visible. | ✅ |
 | Actualités et campus : rien à signaler. | — | ✅ |
 
+## Pages intérieures (8 décembre)
+
+- Fait : toutes les pages intérieures suivent la même structure, celle de la référence, avec l'identité AF. Image encadrée et titre dans un cartouche, phrase d'intention et chiffres reliés, convictions une à une, duos à aplat décalé, encart, citation, ambitions, appel final.
+- Les composants sont écrits une fois dans `outils/blocs.js`. Une page les appelle par `<!--bloc:nom {JSON} -->`.
+- À valider par le bureau : les convictions des pages Qui sommes-nous et Carrières, les ambitions (Qui sommes-nous, Histoire, Partenaires, Carrières, Actualités) et les citations signées par une instance.
+- À venir : remplacer les photos d'ambiance par de vraies photos de l'AF (Instagram, Drive, portraits des membres).
+
 ## Organisation du travail
 
 - Une mission « Création du site internet » sera ouverte sur le Desk pour suivre le temps passé.

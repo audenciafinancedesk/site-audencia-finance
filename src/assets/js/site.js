@@ -634,6 +634,35 @@
     reveler(el);
   }
 
+  // ------------------------------------------------------------------ veilles sur l'actualité économique et financière (couverture seule, clic = PDF du jour)
+  const JOURS_FR = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  function couvertureVeille(v) {
+    const date = JOURS_FR.format(new Date(`${v.date_edition}T00:00:00Z`));
+    const pdf = sur(v.pdf_url), image = sur(v.couverture_url);
+    if (!pdf || !image) return "";
+    return `<a class="brochure image-seule veille-couv" href="${pdf}" target="_blank" rel="noopener"
+      aria-label="Veille du ${echapper(date)} : ${echapper(v.titre)} (PDF, nouvel onglet)">
+      <img class="brochure-photo" src="${image}" alt="" loading="lazy"></a>`;
+  }
+  async function listeVeilles(el) {
+    const db = base(); if (!db) return erreurChargement(el);
+    const limite = Number(el.dataset.limite) || 30;
+    const { data, error } = await db.from("veilles").select("date_edition,titre,couverture_url,pdf_url")
+      .eq("publie", true).order("date_edition", { ascending: false }).limit(limite);
+    if (error) return erreurChargement(el);
+    const cartes = (data || []).map(couvertureVeille).filter(Boolean);
+    if (!cartes.length) return vide(el, "La veille quotidienne sera publiée ici.");
+    el.innerHTML = `<div class="etagere etagere-veille">
+        <div class="etagere-piste" tabindex="0" aria-label="Éditions de la veille, de la plus récente à la plus ancienne">${cartes.join("")}</div>
+        <div class="etagere-fleches" hidden>
+          <button type="button" class="precedent" aria-label="Éditions plus récentes"><svg style="transform:scaleX(-1)" viewBox="0 0 20 10" width="26" height="13" aria-hidden="true"><path d="M0 5h18.5M14 .8 18.5 5 14 9.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button type="button" class="suivant" aria-label="Éditions plus anciennes"><svg viewBox="0 0 20 10" width="26" height="13" aria-hidden="true"><path d="M0 5h18.5M14 .8 18.5 5 14 9.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        </div>
+      </div>`;
+    brancherEtageres(el);
+    reveler(el);
+  }
+
   // ------------------------------------------------------------------ assemblées générales
   async function listeAssemblees(el) {
     const db = base(); if (!db) return erreurChargement(el);
@@ -802,7 +831,7 @@
   // ------------------------------------------------------------------ démarrage
   const RENDUS = {
     actualites: listeActualites, evenements: listeEvenements, offres: listeOffres, partenaires: listePartenaires,
-    bureau, cours: listeCours, assemblees: listeAssemblees,
+    bureau, cours: listeCours, assemblees: listeAssemblees, veilles: listeVeilles,
   };
   // ------------------------------------------------------------------ convictions une à une
   // Sans JavaScript, toutes les convictions restent lisibles l'une sous l'autre.

@@ -139,6 +139,10 @@
           "actualites.html?categorie=Interview"
         ],
         [
+          "Nos veilles",
+          "actualites.html#veille"
+        ],
+        [
           "Événements",
           "evenements.html"
         ]

@@ -105,3 +105,8 @@ En attente d'informations :
 - Mentions légales : directeur de la publication, numéro RNA.
 - Au lancement : nom de domaine, retrait du noindex et du Disallow, version anglaise, Turnstile, double confirmation de la newsletter.
 - Valeurs « Corporate finance » et « Marchés financiers » encore stockées dans les catégories d'articles et les domaines d'offres (base de données).
+
+## Veilles publiées sur le site (8 décembre)
+- La tâche planifiée « Veille financière » publie chaque jour ouvré la couverture de son rapport dans la section « Nos veilles sur l'actualité économique et financière » (Actualités, ancre `#veille`, entrée « Nos veilles » du menu). Un clic sur la couverture ouvre le PDF du jour.
+- Données : table `veilles` (une édition par date), fichiers dans le stockage public `veille`. Écriture seulement par l'administration ou par la fonction `depot-veille`, protégée par une clé rangée dans la table privée `cles_privees`. Le site ne lit que les éditions publiées.
+- Retirer une édition : depuis la tâche (action `supprimer` de la fonction) ou en passant `publie` à faux dans la table.

@@ -517,6 +517,13 @@ a.carte:hover h3 { color: var(--marine-vif); }
   .filiere-entete { grid-template-columns: 1fr; row-gap: 12px; }
   .filiere-entete h3 { font-size: 32px; }
 }
+/* veille : couvertures du rapport quotidien, la plus récente en tête ; le clic ouvre le PDF */
+.veille-intro { max-width: 640px; margin: -8px 0 8px; }
+.etagere-veille .etagere-piste { grid-auto-columns: calc((100% - 4 * 40px) / 5); gap: 40px; }
+.veille-couv { display: block; }
+.veille-couv:focus-visible { outline: 2px solid var(--marine-vif); outline-offset: 4px; }
+@media (max-width: 1100px) { .etagere-veille .etagere-piste { grid-auto-columns: calc((100% - 2 * 32px) / 3); gap: 32px; } }
+@media (max-width: 620px) { .etagere-veille .etagere-piste { grid-auto-columns: 62%; gap: 24px; } }
 @media (max-width: 620px) { .etagere-piste { grid-auto-columns: 62%; gap: 24px; padding: 32px 4px 44px 28px; margin-left: -28px; scroll-padding-left: 28px; } }
 
 /* ---------- photo du mandat et bureau ---------- */
